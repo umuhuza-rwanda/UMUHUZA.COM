@@ -25,7 +25,7 @@ const posts = [
     likes: "1.3k",
     comments: "38",
     views: "9.7k",
-    preview: "Ntaguha umwanya, akugereranya nâ€™abandi, ntiyifuza kuganira ku hazaza...",
+    preview: "Ntaguha umwanya, akugereranya n’abandi, ntiyifuza kuganira ku hazaza...",
     image: "https://media.umuhuza.online/menyanibi/post2.jpg",
   },
   {
@@ -35,7 +35,7 @@ const posts = [
     likes: "2.4k",
     comments: "61",
     views: "15.2k",
-    preview: "Akwereka inshuti nâ€™abavandimwe be, akubonamo umuntu udasimburwa...",
+    preview: "Akwereka inshuti n’abavandimwe be, akubonamo umuntu udasimburwa...",
     image: "https://media.umuhuza.online/menyanibi/post3.jpg",
   },
   {
@@ -45,12 +45,12 @@ const posts = [
     likes: "3.1k",
     comments: "89",
     views: "18.6k",
-    preview: "Amagambo ye ntahuza nâ€™ibikorwa bye, aba hafi yawe iyo bimufitiye inyungu gusa...",
+    preview: "Amagambo ye ntahuza n’ibikorwa bye, aba hafi yawe iyo bimufitiye inyungu gusa...",
     image: "https://media.umuhuza.online/menyanibi/post4.jpg",
   },
   {
     id: "5",
-    title: "INGARUKA 5 ZO KURYAMANA Nâ€™UMUSORE MUKUNDANA MUTARASHINGA URUGO",
+    title: "INGARUKA 5 ZO KURYAMANA N’UMUSORE MUKUNDANA MUTARASHINGA URUGO",
     category: "Warning",
     likes: "3.8k",
     comments: "112",
@@ -65,12 +65,12 @@ const posts = [
     likes: "2.7k",
     comments: "73",
     views: "14.8k",
-    preview: "Inseko, akunda kukureba cyane, ibimenyetso byâ€™umubiri...",
+    preview: "Inseko, akunda kukureba cyane, ibimenyetso by’umubiri...",
     image: "https://media.umuhuza.online/menyanibi/post6.jpg",
   },
   {
     id: "7",
-    title: "IBIMENYETSO 6 BIKWEREKA KO UMUKOBWA MUKUNDANA ASHISHIKAJWE Nâ€™AMAFARANGA YAWE KURUTA URUKUNDO",
+    title: "IBIMENYETSO 6 BIKWEREKA KO UMUKOBWA MUKUNDANA ASHISHIKAJWE N’AMAFARANGA YAWE KURUTA URUKUNDO",
     category: "Warning",
     likes: "3.5k",
     comments: "95",
@@ -95,7 +95,7 @@ const posts = [
     likes: "2.9k",
     comments: "68",
     views: "16.4k",
-    preview: "Kuba uri mu buzima bwanjye byanyeretse ko urukundo rwâ€™ukuri rubaho...",
+    preview: "Kuba uri mu buzima bwanjye byanyeretse ko urukundo rw’ukuri rubaho...",
     image: "https://media.umuhuza.online/menyanibi/post9.jpg",
   },
 ];
@@ -122,7 +122,7 @@ function Menyanibi() {
       {/* Intro */}
       <div className="menyanibi-intro">
         <h1>ðŸ“– Menyanibi</h1>
-        <p>Inama zâ€™urukundo nâ€™ibimenyetso byâ€™ukuri</p>
+        <p>Inama z’urukundo n’ibimenyetso by’ukuri</p>
       </div>
 
       {/* Posts List - now using shuffledPosts */}
@@ -165,3 +165,4 @@ function Menyanibi() {
 }
 
 export default Menyanibi;
+
