@@ -1,18 +1,9 @@
-import { useNavigate } from "react-router-dom";
+﻿import { useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiHeart, FiMessageCircle, FiEye, FiBookOpen } from "react-icons/fi";
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
 import { useMemo } from "react";
 
 // Import the 9 images
-import post1 from "../../assets/menyanibi/post1.jpg";
-import post2 from "../../assets/menyanibi/post2.jpg";
-import post3 from "../../assets/menyanibi/post3.jpg";
-import post4 from "../../assets/menyanibi/post4.jpg";
-import post5 from "../../assets/menyanibi/post5.jpg";
-import post6 from "../../assets/menyanibi/post6.jpg";
-import post7 from "../../assets/menyanibi/post7.jpg";
-import post8 from "../../assets/menyanibi/post8.jpg";
-import post9 from "../../assets/menyanibi/post9.jpg";
 
 import "./Menyanibi.css";
 
@@ -25,7 +16,7 @@ const posts = [
     comments: "47",
     views: "12.4k",
     preview: "Yumva mwahorana, ashimishwa no kuganira nawe, akwereka inshuti ze...",
-    image: post1,
+    image: "https://media.umuhuza.online/menyanibi/post1.jpg",
   },
   {
     id: "2",
@@ -34,8 +25,8 @@ const posts = [
     likes: "1.3k",
     comments: "38",
     views: "9.7k",
-    preview: "Ntaguha umwanya, akugereranya n’abandi, ntiyifuza kuganira ku hazaza...",
-    image: post2,
+    preview: "Ntaguha umwanya, akugereranya nâ€™abandi, ntiyifuza kuganira ku hazaza...",
+    image: "https://media.umuhuza.online/menyanibi/post2.jpg",
   },
   {
     id: "3",
@@ -44,8 +35,8 @@ const posts = [
     likes: "2.4k",
     comments: "61",
     views: "15.2k",
-    preview: "Akwereka inshuti n’abavandimwe be, akubonamo umuntu udasimburwa...",
-    image: post3,
+    preview: "Akwereka inshuti nâ€™abavandimwe be, akubonamo umuntu udasimburwa...",
+    image: "https://media.umuhuza.online/menyanibi/post3.jpg",
   },
   {
     id: "4",
@@ -54,18 +45,18 @@ const posts = [
     likes: "3.1k",
     comments: "89",
     views: "18.6k",
-    preview: "Amagambo ye ntahuza n’ibikorwa bye, aba hafi yawe iyo bimufitiye inyungu gusa...",
-    image: post4,
+    preview: "Amagambo ye ntahuza nâ€™ibikorwa bye, aba hafi yawe iyo bimufitiye inyungu gusa...",
+    image: "https://media.umuhuza.online/menyanibi/post4.jpg",
   },
   {
     id: "5",
-    title: "INGARUKA 5 ZO KURYAMANA N’UMUSORE MUKUNDANA MUTARASHINGA URUGO",
+    title: "INGARUKA 5 ZO KURYAMANA Nâ€™UMUSORE MUKUNDANA MUTARASHINGA URUGO",
     category: "Warning",
     likes: "3.8k",
     comments: "112",
     views: "22.1k",
     preview: "Umusore mwaryamanye ashobora kutagukumbura nka mbere...",
-    image: post5,
+    image: "https://media.umuhuza.online/menyanibi/post5.jpg",
   },
   {
     id: "6",
@@ -74,18 +65,18 @@ const posts = [
     likes: "2.7k",
     comments: "73",
     views: "14.8k",
-    preview: "Inseko, akunda kukureba cyane, ibimenyetso by’umubiri...",
-    image: post6,
+    preview: "Inseko, akunda kukureba cyane, ibimenyetso byâ€™umubiri...",
+    image: "https://media.umuhuza.online/menyanibi/post6.jpg",
   },
   {
     id: "7",
-    title: "IBIMENYETSO 6 BIKWEREKA KO UMUKOBWA MUKUNDANA ASHISHIKAJWE N’AMAFARANGA YAWE KURUTA URUKUNDO",
+    title: "IBIMENYETSO 6 BIKWEREKA KO UMUKOBWA MUKUNDANA ASHISHIKAJWE Nâ€™AMAFARANGA YAWE KURUTA URUKUNDO",
     category: "Warning",
     likes: "3.5k",
     comments: "95",
     views: "19.3k",
     preview: "Ntajya agushishikariza kwizigamira, gutumiza nta rutangira...",
-    image: post7,
+    image: "https://media.umuhuza.online/menyanibi/post7.jpg",
   },
   {
     id: "8",
@@ -95,7 +86,7 @@ const posts = [
     comments: "54",
     views: "11.5k",
     preview: "Nta wundi muntu nifuza kuba ndi kumwe na we...",
-    image: post8,
+    image: "https://media.umuhuza.online/menyanibi/post8.jpg",
   },
   {
     id: "9",
@@ -104,8 +95,8 @@ const posts = [
     likes: "2.9k",
     comments: "68",
     views: "16.4k",
-    preview: "Kuba uri mu buzima bwanjye byanyeretse ko urukundo rw’ukuri rubaho...",
-    image: post9,
+    preview: "Kuba uri mu buzima bwanjye byanyeretse ko urukundo rwâ€™ukuri rubaho...",
+    image: "https://media.umuhuza.online/menyanibi/post9.jpg",
   },
 ];
 function Menyanibi() {
@@ -130,8 +121,8 @@ function Menyanibi() {
 
       {/* Intro */}
       <div className="menyanibi-intro">
-        <h1>📖 Menyanibi</h1>
-        <p>Inama z’urukundo n’ibimenyetso by’ukuri</p>
+        <h1>ðŸ“– Menyanibi</h1>
+        <p>Inama zâ€™urukundo nâ€™ibimenyetso byâ€™ukuri</p>
       </div>
 
       {/* Posts List - now using shuffledPosts */}
@@ -163,7 +154,7 @@ function Menyanibi() {
                 className="read-more-btn"
                 onClick={() => navigate(`/menyanibi/${post.id}`)}
               >
-                Soma byinshi →
+                Soma byinshi â†’
               </button>
             </div>
           </div>
