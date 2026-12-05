@@ -514,6 +514,7 @@ const [reporting, setReporting] = useState(false);
   const [unreadCounts, setUnreadCounts] = useState({});
   const [currentUser, setCurrentUser] = useState(null);
   const [connections, setConnections] = useState([]);
+  const [r2ImageUrls, setR2ImageUrls] = useState({});
   const [loadingConnections, setLoadingConnections] = useState(true);
   const [selectedPerson, setSelectedPerson] = useState(null);
   const [currentConversation, setCurrentConversation] = useState(null);
@@ -570,6 +571,76 @@ const [reporting, setReporting] = useState(false);
   const shuffled = [...SUGGESTED_REPLIES].sort(() => 0.5 - Math.random());
   return shuffled.slice(0, 2);
 };
+
+
+// ==========================================
+// LOAD TEMPORARY DOWNLOAD URLS FOR R2 IMAGES
+// ==========================================
+useEffect(() => {
+  let cancelled = false;
+
+  const loadR2ImageUrls = async () => {
+    const r2Images = (messages || []).filter(
+      (message) =>
+        message.message_type === "image" &&
+        typeof message.image_path === "string" &&
+        message.image_path.startsWith("chat/")
+    );
+
+    if (!r2Images.length) {
+      setR2ImageUrls({});
+      return;
+    }
+
+    const results = await Promise.all(
+      r2Images.map(async (message) => {
+        const { data, error } = await supabase.functions.invoke(
+          "r2-download-url",
+          {
+            body: {
+              messageId: message.id,
+            },
+          }
+        );
+
+        if (error || !data?.success || !data?.downloadUrl) {
+          console.error(
+            "Unable to get R2 image download URL:",
+            message.id,
+            error || data
+          );
+
+          return null;
+        }
+
+        return {
+          id: message.id,
+          url: data.downloadUrl,
+        };
+      })
+    );
+
+    if (cancelled) return;
+
+    const urlMap = {};
+
+    results.forEach((result) => {
+      if (result) {
+        urlMap[result.id] = result.url;
+      }
+    });
+
+    setR2ImageUrls(urlMap);
+  };
+
+  loadR2ImageUrls();
+
+  return () => {
+    cancelled = true;
+  };
+}, [messages]);
+
+
 
 // =====================================================
 // OPEN PERSON + PREFILL FROM MATCH POPUP (only one)
@@ -1436,171 +1507,70 @@ const handleUseSuggestion = (text) => {
   ]);
 
 
-  // =====================================================
-  // CLEANUP EXPIRED IMAGES
-  // =====================================================
 
-  const cleanupExpiredImages =
-    async () => {
+  
 
-      if (!currentUser) {
-        return;
+// =====================================================
+// CLEANUP EXPIRED CHAT IMAGES — CLOUDFLARE R2
+// =====================================================
+
+const cleanupExpiredImages = async () => {
+
+  if (!currentUser) {
+    return;
+  }
+
+  try {
+
+    const {
+      data,
+      error,
+    } = await supabase.functions.invoke(
+      "r2-cleanup-expired-images",
+      {
+        body: {},
       }
+    );
 
+    if (error) {
+      console.error(
+        "R2 expired image cleanup error:",
+        error
+      );
 
-      try {
+      return;
+    }
 
-        const now =
-          new Date().toISOString();
+    if (!data?.success) {
+      console.error(
+        "R2 cleanup failed:",
+        data
+      );
 
+      return;
+    }
 
-        const {
-          data: expiredMessages,
-          error: expiredError,
-        } =
-          await supabase
-            .from("messages")
-            .select(
-              `
-                id,
-                sender_id,
-                image_path,
-                expires_at,
-                message_type
-              `
-            )
-            .eq(
-              "message_type",
-              "image"
-            )
-            .not(
-              "image_path",
-              "is",
-              null
-            )
-            .lte(
-              "expires_at",
-              now
-            )
-            .limit(100);
+    if (data.deleted > 0) {
+      console.log(
+        `Successfully deleted ${data.deleted} expired R2 images.`
+      );
+    }
 
+    if (data.failed > 0) {
+      console.warn(
+        `${data.failed} expired R2 images could not be deleted.`
+      );
+    }
 
-        if (expiredError) {
+  } catch (err) {
 
-          console.error(
-            "Expired image query error:",
-            expiredError
-          );
+    console.error(
+      "Expired R2 image cleanup error:",
+      err
+    );
 
-          return;
-        }
-
-
-        if (
-          !expiredMessages ||
-          expiredMessages.length === 0
-        ) {
-          return;
-        }
-
-
-        // =================================================
-        // BEST-EFFORT STORAGE CLEANUP
-        // =================================================
-
-        const paths =
-          expiredMessages
-            .map(
-              (item) =>
-                item.image_path
-            )
-            .filter(Boolean);
-
-
-        if (
-          paths.length > 0
-        ) {
-
-          const {
-            error: storageError,
-          } =
-            await supabase
-              .storage
-              .from(
-                CHAT_IMAGE_BUCKET
-              )
-              .remove(
-                paths
-              );
-
-
-          if (storageError) {
-
-            console.error(
-              "Expired image Storage deletion error:",
-              storageError
-            );
-
-          }
-
-        }
-
-
-        // =================================================
-        // DELETE EXPIRED MESSAGE RECORDS
-        // =================================================
-
-        const ownMessageIds =
-          expiredMessages
-            .filter(
-              (item) =>
-                item.sender_id ===
-                currentUser.id
-            )
-            .map(
-              (item) =>
-                item.id
-            )
-            .filter(Boolean);
-
-
-        if (
-          ownMessageIds.length > 0
-        ) {
-
-          const {
-            error: deleteError,
-          } =
-            await supabase
-              .from("messages")
-              .delete()
-              .in(
-                "id",
-                ownMessageIds
-              );
-
-
-          if (deleteError) {
-
-            console.error(
-              "Expired message deletion error:",
-              deleteError
-            );
-
-          }
-
-        }
-
-      } catch (err) {
-
-        console.error(
-          "Expired image cleanup error:",
-          err
-        );
-
-      }
-
-    };
+  }
+};
 
 
   // =====================================================
@@ -1615,6 +1585,7 @@ const handleUseSuggestion = (text) => {
 
 
     cleanupExpiredImages();
+
 
 
     const cleanupInterval =
@@ -2325,158 +2296,175 @@ const removeSelectedImage = (imageId) => {
   }, [selectedImages]);
 
 
-  // =====================================================
-  // SEND IMAGES
-  // =====================================================
 
-  const handleSendImages = async () => {
+// =====================================================
+// SEND IMAGES — CLOUDFLARE R2
+// =====================================================
 
-    if (
-      !currentUser ||
-      !selectedPerson ||
-      !selectedImages.length ||
-      sending ||
-      uploadingImages
-    ) {
-      return;
+const handleSendImages = async () => {
+
+  if (
+    !currentUser ||
+    !selectedPerson ||
+    !selectedImages.length ||
+    sending ||
+    uploadingImages
+  ) {
+    return;
+  }
+
+  setUploadingImages(true);
+  setError("");
+
+  try {
+
+    const conversation =
+      currentConversation ||
+      (await getOrCreateConversation(selectedPerson));
+
+    if (!conversation?.id) {
+      throw new Error("Unable to open conversation.");
     }
 
-    setUploadingImages(true);
-    setError("");
+    setCurrentConversation(conversation);
 
-    try {
+    const expiresAt =
+      new Date(Date.now() + IMAGE_EXPIRY_MS).toISOString();
 
-      const conversation =
-        currentConversation ||
-        (await getOrCreateConversation(selectedPerson));
+    for (const selectedImage of selectedImages) {
 
-      if (!conversation?.id) {
-        throw new Error("Unable to open conversation.");
+      const originalFile = selectedImage?.file;
+
+      if (!originalFile) {
+        continue;
       }
 
-      setCurrentConversation(conversation);
+      // 1. Compress image to maximum 250 KB.
+      const compressedFile =
+        await compressImageTo250KB(originalFile);
 
-      const expiresAt =
-        new Date(Date.now() + IMAGE_EXPIRY_MS).toISOString();
-
-      for (const selectedImage of selectedImages) {
-
-        const originalFile = selectedImage?.file;
-
-        if (!originalFile) {
-          continue;
+      // 2. Request a secure R2 upload URL.
+      const {
+        data: uploadData,
+        error: uploadUrlError,
+      } = await supabase.functions.invoke(
+        "r2-upload-url",
+        {
+          body: {
+            category: "chat",
+            conversationId: conversation.id,
+            contentType: "image/jpeg",
+            fileSize: compressedFile.size,
+          },
         }
-
-        // Compress only when the user actually sends the image.
-        const compressedFile =
-          await compressImageTo250KB(originalFile);
-
-        const extension = "jpg";
-        const uniqueName =
-          `${currentUser.id}/${conversation.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
-
-        const { error: uploadError } =
-          await supabase
-            .storage
-            .from(CHAT_IMAGE_BUCKET)
-            .upload(uniqueName, compressedFile, {
-              cacheControl: "3600",
-              contentType: "image/jpeg",
-              upsert: false,
-            });
-
-        if (uploadError) {
-          throw uploadError;
-        }
-
-        const { data: signedData, error: signedError } =
-          await supabase
-            .storage
-            .from(CHAT_IMAGE_BUCKET)
-            .createSignedUrl(
-              uniqueName,
-              IMAGE_SIGNED_URL_SECONDS
-            );
-
-        if (signedError || !signedData?.signedUrl) {
-          // Best effort cleanup if the signed URL could not be created.
-          await supabase
-            .storage
-            .from(CHAT_IMAGE_BUCKET)
-            .remove([uniqueName]);
-
-          throw signedError ||
-            new Error("Unable to create image URL.");
-        }
-
-        const {
-          data: insertedImageMessage,
-          error: messageError,
-        } = await supabase
-          .from("messages")
-          .insert({
-            conversation_id: conversation.id,
-            sender_id: currentUser.id,
-            content: signedData.signedUrl,
-            message_type: "image",
-            image_url: signedData.signedUrl,
-            image_path: uniqueName,
-            expires_at: expiresAt,
-            is_read: false,
-          })
-          .select()
-          .single();
-
-        if (messageError) {
-          await supabase
-            .storage
-            .from(CHAT_IMAGE_BUCKET)
-            .remove([uniqueName]);
-
-          throw messageError;
-        }
-
-        const now =
-          insertedImageMessage?.created_at ||
-          new Date().toISOString();
-
-        const { error: conversationError } =
-          await supabase
-            .from("conversations")
-            .update({
-              last_message: "📷 Image",
-              last_message_at: now,
-              last_message_sender_id: currentUser.id,
-              updated_at: now,
-            })
-            .eq("id", conversation.id);
-
-        if (conversationError) {
-          console.error(
-            "Conversation image update error:",
-            conversationError
-          );
-        }
-
-        await createMessageNotification(selectedPerson);
-      }
-
-      clearSelectedImages();
-
-    } catch (err) {
-
-      console.error("Error sending images:", err);
-
-      setError(
-        err?.message ||
-        "Unable to send image. Please try again."
       );
 
-    } finally {
-      setUploadingImages(false);
+      if (
+        uploadUrlError ||
+        !uploadData?.success ||
+        !uploadData?.uploadUrl ||
+        !uploadData?.objectKey
+      ) {
+        throw uploadUrlError ||
+          new Error(
+            uploadData?.error ||
+            "Unable to prepare image upload to R2."
+          );
+      }
+
+      const objectKey = uploadData.objectKey;
+
+      // 3. Upload directly from the browser to Cloudflare R2.
+      const r2UploadResponse = await fetch(
+        uploadData.uploadUrl,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "image/jpeg",
+          },
+          body: compressedFile,
+        }
+      );
+
+      if (!r2UploadResponse.ok) {
+        throw new Error(
+          `R2 image upload failed: ${r2UploadResponse.status}`
+        );
+      }
+
+
+
+      // 4. SavecleanupExpiredImages function from Chat.jsx. the message and R2 object key in Supabase.
+      const {
+        data: insertedImageMessage,
+        error: messageError,
+      } = await supabase
+        .from("messages")
+        .insert({
+          conversation_id: conversation.id,
+          sender_id: currentUser.id,
+          content: "📷 Image",
+          message_type: "image",
+          image_url: objectKey,
+          image_path: objectKey,
+          expires_at: expiresAt,
+          is_read: false,
+        })
+        .select()
+        .single();
+
+      if (messageError) {
+        throw messageError;
+      }
+
+      // 5. Update conversation information.
+      const now =
+        insertedImageMessage?.created_at ||
+        new Date().toISOString();
+
+      const { error: conversationError } =
+        await supabase
+          .from("conversations")
+          .update({
+            last_message: "📷 Image",
+            last_message_at: now,
+            last_message_sender_id: currentUser.id,
+            updated_at: now,
+          })
+          .eq("id", conversation.id);
+
+      if (conversationError) {
+        console.error(
+          "Conversation image update error:",
+          conversationError
+        );
+      }
+
+      // 6. Notify the recipient.
+      await createMessageNotification(selectedPerson);
+
     }
 
-  };
+    clearSelectedImages();
+
+  } catch (err) {
+
+    console.error("Error sending images:", err);
+
+    setError(
+      err?.message ||
+      "Unable to send image. Please try again."
+    );
+
+  } finally {
+
+    setUploadingImages(false);
+
+  }
+
+};
+
+
 
 
 // =====================================================
@@ -3632,10 +3620,8 @@ const mergeServerMessages = (serverMessages) => {
                       // Prefer image_url.
                       // If unavailable, use content.
 
-                      const imageUrl =
-                        chatMessage.image_url ||
-                        chatMessage.content ||
-                        "";
+                            const imageUrl =
+  r2ImageUrls[chatMessage.id] || "";
 
 
                       const isImageMessage =

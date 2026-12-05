@@ -10,3 +10,4 @@ node_modules
 dist
 # Firebase private credentials
 server/serviceAccountKey.json
+migration-private/

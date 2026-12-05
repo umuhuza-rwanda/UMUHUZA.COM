@@ -8,7 +8,7 @@ import { supabase } from "../lib/supabase";
 // =====================================================
 const ADMIN_EMAILS = ["evijecarif57@gmail.com"];
 
-const PROFILE_BUCKET = "profile-photos";
+const R2_PUBLIC_URL = "https://media.umuhuza.online";
 const MIN_SIZE_TO_FIX = 150 * 1024; // only fix ≥ 150 KB
 const MAX_MAIN_SIZE = 100 * 1024;
 const TARGET_MAIN_SIZE = 50 * 1024;
@@ -228,6 +228,66 @@ const compressThumb = (file) => {
   });
 };
 
+
+// =====================================================
+// CLOUDFLARE R2 UPLOAD
+// =====================================================
+const uploadToR2 = async ({ role, file }) => {
+  if (!file) {
+    throw new Error("No image selected for upload.");
+  }
+
+  const { data, error } = await supabase.functions.invoke(
+    "r2-upload-url",
+    {
+      body: {
+        category: "profile",
+        role,
+        contentType: "image/jpeg",
+        fileSize: file.size,
+        index: 0,
+      },
+    }
+  );
+
+  if (error) {
+    throw new Error(
+      `Unable to prepare R2 upload: ${error.message}`
+    );
+  }
+
+  if (!data?.uploadUrl || !data?.objectKey) {
+    throw new Error("Invalid R2 upload response.");
+  }
+
+  const response = await fetch(data.uploadUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "image/jpeg",
+    },
+    body: file,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Cloudflare upload failed (${response.status}).`
+    );
+  }
+
+  const encodedKey = data.objectKey
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
+  return {
+    path: data.objectKey,
+    url: `${R2_PUBLIC_URL}/${encodedKey}`,
+  };
+};
+
+
+
+
 // =====================================================
 // PAGE
 // =====================================================
@@ -345,46 +405,41 @@ function AdminPhotoCleanup() {
       const mainFile = await compressMain(file);
       const thumbFile = await compressThumb(file);
 
-      const base = `${profile.id}/${Date.now()}-cleanup`;
-      const mainPath = `${base}.jpg`;
-      const thumbPath = `${base}-thumb.jpg`;
 
-      const { error: mainErr } = await supabase.storage
-        .from(PROFILE_BUCKET)
-        .upload(mainPath, mainFile, {
-          cacheControl: "86400",
-          upsert: false,
-          contentType: "image/jpeg",
-        });
 
-      if (mainErr) throw mainErr;
 
-      const { error: thumbErr } = await supabase.storage
-        .from(PROFILE_BUCKET)
-        .upload(thumbPath, thumbFile, {
-          cacheControl: "86400",
-          upsert: false,
-          contentType: "image/jpeg",
-        });
+// Upload compressed main photo to Cloudflare R2
+const mainUpload = await uploadToR2({
+  role: "main",
+  file: mainFile,
+});
 
-      if (thumbErr) throw thumbErr;
+// Upload compressed thumbnail to Cloudflare R2
+let thumbUpload;
 
-      const { data: mainData } = supabase.storage
-        .from(PROFILE_BUCKET)
-        .getPublicUrl(mainPath);
+try {
+  thumbUpload = await uploadToR2({
+    role: "thumb",
+    file: thumbFile,
+  });
+} catch (thumbError) {
+  console.warn(
+    "Thumbnail upload failed. Using main image instead:",
+    thumbError
+  );
 
-      const { data: thumbData } = supabase.storage
-        .from(PROFILE_BUCKET)
-        .getPublicUrl(thumbPath);
+  thumbUpload = mainUpload;
+}
 
-      const { error: updateErr } = await supabase
-        .from("profiles")
-        .update({
-          profile_photo_url: mainData.publicUrl,
-          profile_photo_thumb_url: thumbData.publicUrl,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", profile.id);
+
+const { error: updateErr } = await supabase
+  .from("profiles")
+  .update({
+    profile_photo_url: mainUpload.url,
+    profile_photo_thumb_url: thumbUpload.url,
+    updated_at: new Date().toISOString(),
+  })
+  .eq("id", profile.id);
 
       if (updateErr) throw updateErr;
 

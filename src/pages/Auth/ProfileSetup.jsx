@@ -486,69 +486,90 @@ function ProfileSetup() {
     return `${userId}/${Date.now()}-${index}-${randomPart}.jpg`;
   };
 
+
+ 
 const uploadProfilePhoto = async (userId, photo, index) => {
   if (!photo?.file) return null;
 
-  const randomPart = Math.random().toString(36).substring(2, 10);
-  const base = `${userId}/${Date.now()}-${index}-${randomPart}`;
+  // Upload a file directly to Cloudflare R2
+  const uploadToR2 = async (file, role) => {
+    const { data, error } = await supabase.functions.invoke(
+      "r2-upload-url",
+      {
+        body: {
+          category: "profile",
+          role,
+          contentType: "image/jpeg",
+          fileSize: file.size,
+          index,
+        },
+      }
+    );
 
-  // -------- MAIN (≤ 100 KB, already compressed) --------
-  const mainPath = `${base}.jpg`;
-  const { error: uploadError } = await supabase.storage
-    .from(PROFILE_BUCKET)
-    .upload(mainPath, photo.file, {
-      cacheControl: "86400",
-      upsert: false,
-      contentType: "image/jpeg",
+    if (error) {
+      throw new Error(`Unable to request R2 upload URL: ${error.message}`);
+    }
+
+    if (!data?.success || !data?.uploadUrl || !data?.objectKey) {
+      throw new Error("R2 did not return a valid upload URL.");
+    }
+
+    const uploadResponse = await fetch(data.uploadUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "image/jpeg",
+      },
+      body: file,
     });
 
-  if (uploadError) {
-    throw new Error(`Photo upload failed: ${uploadError.message}`);
-  }
+    if (!uploadResponse.ok) {
+      throw new Error(
+        `Cloudflare R2 upload failed (${uploadResponse.status}).`
+      );
+    }
 
-  const { data: mainData } = supabase.storage
-    .from(PROFILE_BUCKET)
-    .getPublicUrl(mainPath);
+    // Preserve folder separators while encoding individual path segments
+    const encodedKey = data.objectKey
+      .split("/")
+      .map((part) => encodeURIComponent(part))
+      .join("/");
 
-  if (!mainData?.publicUrl) {
-    throw new Error("Unable to create profile photo URL.");
-  }
+    return {
+      path: data.objectKey,
+      url: `https://media.umuhuza.online/${encodedKey}`,
+    };
+  };
+
+  // -------- MAIN PHOTO --------
+  const mainUpload = await uploadToR2(
+    photo.file,
+    index === 0 ? "main" : "additional"
+  );
 
   let thumbUrl = null;
 
-  // -------- THUMB (20–50 KB) — only for main photo (index 0) --------
+  // -------- THUMBNAIL: MAIN PHOTO ONLY --------
   if (index === 0) {
     try {
       const thumbFile = await compressThumb(photo.file);
-      const thumbPath = `${base}-thumb.jpg`;
+      const thumbUpload = await uploadToR2(thumbFile, "thumb");
 
-      const { error: thumbError } = await supabase.storage
-        .from(PROFILE_BUCKET)
-        .upload(thumbPath, thumbFile, {
-          cacheControl: "86400",
-          upsert: false,
-          contentType: "image/jpeg",
-        });
+      thumbUrl = thumbUpload.url;
+    } catch (thumbError) {
+      console.warn("R2 thumbnail upload skipped:", thumbError);
 
-      if (!thumbError) {
-        const { data: thumbData } = supabase.storage
-          .from(PROFILE_BUCKET)
-          .getPublicUrl(thumbPath);
-        thumbUrl = thumbData?.publicUrl || null;
-      }
-    } catch (thumbErr) {
-      console.warn("Thumb upload skipped:", thumbErr);
-      // fallback: use main if thumb fails
-      thumbUrl = mainData.publicUrl;
+      // Use the main photo if thumbnail upload fails
+      thumbUrl = mainUpload.url;
     }
   }
 
   return {
-    path: mainPath,
-    url: mainData.publicUrl,   // main
-    thumbUrl,                  // thumb (only index 0)
+    path: mainUpload.path,
+    url: mainUpload.url,
+    thumbUrl,
   };
 };
+
 
   // =====================================================
   // FINISH PROFILE
@@ -748,6 +769,137 @@ const { error: profileError } = await supabase
                 </small>
               </div>
             </div>
+
+
+                           {/* =================================================
+                ADDITIONAL PHOTOS (optional) — up to 3 more
+            ================================================= */}
+            <div className="additional-photos-section" style={{ marginBottom: 24 }}>
+              <h3 style={{ marginBottom: 8 }}>
+                {t("profileSetup.additionalPhotos") || "Additional Photos"}
+                <span style={{ fontWeight: 400, color: "#777", marginLeft: 6 }}>
+                  ({t("profileSetup.optional") || "optional"})
+                </span>
+              </h3>
+              <p style={{ marginTop: 0, marginBottom: 14, color: "#666", fontSize: 14 }}>
+                {t("profileSetup.additionalPhotosHelp") ||
+                  "Add up to 3 more photos so people can know you better."}
+              </p>
+
+              <div
+                className="additional-photos-grid"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: 12,
+                }}
+              >
+                {[1, 2, 3].map((photoIndex) => (
+                  <div
+                    key={photoIndex}
+                    className="additional-photo-slot"
+                    style={{
+                      border: "1px solid #e5e7eb",
+                      borderRadius: 14,
+                      padding: 10,
+                      textAlign: "center",
+                      background: "#fafafa",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: "100%",
+                        aspectRatio: "1 / 1",
+                        borderRadius: 12,
+                        overflow: "hidden",
+                        background: "#eee",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: 8,
+                      }}
+                    >
+                      {photos[photoIndex] ? (
+                        <img
+                          src={photos[photoIndex].preview}
+                          alt={`Extra ${photoIndex}`}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      ) : (
+                        <FiUser size={28} color="#999" />
+                      )}
+                    </div>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 6,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="upload-photo-btn"
+                        onClick={() => takePhotoWithCamera(photoIndex)}
+                        disabled={loading}
+                        style={{ fontSize: 12, padding: "8px 6px" }}
+                      >
+                        <FiCamera />{" "}
+                        {photos[photoIndex]
+                          ? t("profileSetup.retakePhoto") || "Retake"
+                          : t("profileSetup.takePhoto") || "Camera"}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="upload-photo-btn"
+                        onClick={() =>
+                          document
+                            .getElementById(`profile-photo-${photoIndex}`)
+                            ?.click()
+                        }
+                        disabled={loading}
+                        style={{ fontSize: 12, padding: "8px 6px" }}
+                      >
+                        <FiImage />{" "}
+                        {photos[photoIndex]
+                          ? t("profileSetup.changePhoto") || "Change"
+                          : t("profileSetup.chooseGallery") || "Gallery"}
+                      </button>
+
+                      {photos[photoIndex] && (
+                        <button
+                          type="button"
+                          className="auth-link"
+                          onClick={() => handleRemovePhoto(photoIndex)}
+                          disabled={loading}
+                          style={{ fontSize: 12 }}
+                        >
+                          {t("profileSetup.removePhoto") || "Remove"}
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      id={`profile-photo-${photoIndex}`}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => handlePhotoChange(e, photoIndex)}
+                      disabled={loading}
+                      style={{ display: "none" }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+
+
+
 
             {/* REAL PHOTO POLICY */}
             <div className="profile-completion" style={{ marginBottom: 25 }}>

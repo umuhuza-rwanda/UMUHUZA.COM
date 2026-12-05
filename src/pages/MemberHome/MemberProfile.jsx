@@ -10,11 +10,10 @@ import {
   FiMessageCircle,
   FiMapPin,
   FiCheckCircle,
-  FiX,
-  FiUser,
 } from "react-icons/fi";
 
 import { supabase } from "../../lib/supabase";
+
 // =====================================================
 // FORMAT LABELS
 // =====================================================
@@ -22,18 +21,13 @@ const formatLabel = (value) => {
   if (!value) return null;
 
   const map = {
-    // Personal Status
     single: "Single",
     divorced: "Divorced",
     widowed: "Widowed",
     separated: "Separated",
-
-    // Looking for
     men: "Men",
     women: "Women",
     "men-and-women": "Men & Women",
-
-    // Relationship Goal
     marriage: "Marriage",
     "serious-relationship": "Serious Relationship",
     friendship: "Friendship",
@@ -49,7 +43,6 @@ function MemberProfile() {
   const location = useLocation();
   const { uid } = useParams();
 
-  // Prefer member from navigation state (faster)
   const [member, setMember] = useState(location.state?.member || null);
   const [loading, setLoading] = useState(!location.state?.member);
   const [error, setError] = useState("");
@@ -59,17 +52,25 @@ function MemberProfile() {
   const [interestSent, setInterestSent] = useState(false);
   const [interestLoading, setInterestLoading] = useState(false);
   const [likeLoading, setLikeLoading] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
   // =====================================================
   // LOAD CURRENT USER
   // =====================================================
   useEffect(() => {
     const loadUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       setCurrentUser(user || null);
     };
     loadUser();
   }, []);
+
+  // Reset gallery when member changes
+  useEffect(() => {
+    setActivePhotoIndex(0);
+  }, [member?.id]);
 
   // =====================================================
   // LOAD MEMBER FROM SUPABASE (when page is refreshed)
@@ -124,7 +125,7 @@ function MemberProfile() {
     };
 
     loadMember();
-  }, [uid, member]);
+  }, [uid, member, t]);
 
   // =====================================================
   // CHECK IF ALREADY LIKED / INTEREST SENT
@@ -133,7 +134,6 @@ function MemberProfile() {
     if (!currentUser?.id || !member?.id) return;
 
     const checkStatus = async () => {
-      // Already liked?
       const { data: likeData } = await supabase
         .from("likes")
         .select("id")
@@ -143,7 +143,6 @@ function MemberProfile() {
 
       if (likeData) setLiked(true);
 
-      // Already sent interest?
       const { data: interestData } = await supabase
         .from("interests")
         .select("id")
@@ -172,7 +171,6 @@ function MemberProfile() {
 
     try {
       if (liked) {
-        // Unlike
         const { error } = await supabase
           .from("likes")
           .delete()
@@ -182,7 +180,6 @@ function MemberProfile() {
         if (error) throw error;
         setLiked(false);
       } else {
-        // Like
         const { error } = await supabase.from("likes").insert({
           likerId: currentUser.id,
           likedId: member.id,
@@ -193,7 +190,6 @@ function MemberProfile() {
 
         setLiked(true);
 
-        // Optional notification
         await supabase.from("notifications").insert({
           user_id: member.id,
           type: "like",
@@ -225,7 +221,6 @@ function MemberProfile() {
     setInterestLoading(true);
 
     try {
-      // Check if already sent
       const { data: existing } = await supabase
         .from("interests")
         .select("id")
@@ -243,7 +238,7 @@ function MemberProfile() {
         currentUser.user_metadata?.name ||
         "UMUHUZA Member";
 
-      const { data: interest, error } = await supabase
+      const { error } = await supabase
         .from("interests")
         .insert({
           senderId: currentUser.id,
@@ -256,7 +251,6 @@ function MemberProfile() {
 
       if (error) throw error;
 
-      // Notification
       await supabase.from("notifications").insert({
         user_id: member.id,
         type: "interest",
@@ -306,20 +300,23 @@ function MemberProfile() {
       },
     });
   };
+
   // =====================================================
   // LOADING STATE
   // =====================================================
   if (loading) {
     return (
       <div className="member-profile-page">
-        <div style={{ 
-          minHeight: "60vh", 
-          display: "flex", 
-          alignItems: "center", 
-          justifyContent: "center",
-          flexDirection: "column",
-          gap: "12px"
-        }}>
+        <div
+          style={{
+            minHeight: "60vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexDirection: "column",
+            gap: "12px",
+          }}
+        >
           <div style={{ fontSize: 40 }}>❤️</div>
           <p>{t("memberProfile.loading")}</p>
         </div>
@@ -335,16 +332,14 @@ function MemberProfile() {
       <div className="member-profile-page">
         <div className="profile-not-found-card">
           <div className="profile-not-found-icon">❤️</div>
-<h2>{t("memberProfile.notFound")}</h2>
-<p>
-  {error || t("memberProfile.notFoundDescription")}
-</p>
-<button
-  className="back-to-members-btn"
-  onClick={() => navigate("/member-home")}
->
-  <FiArrowLeft /> {t("memberProfile.backToMembers")}
-</button>
+          <h2>{t("memberProfile.notFound")}</h2>
+          <p>{error || t("memberProfile.notFoundDescription")}</p>
+          <button
+            className="back-to-members-btn"
+            onClick={() => navigate("/member-home")}
+          >
+            <FiArrowLeft /> {t("memberProfile.backToMembers")}
+          </button>
         </div>
       </div>
     );
@@ -367,8 +362,29 @@ function MemberProfile() {
     member.image ||
     "";
 
+  const allPhotos = (() => {
+    let list = [];
+
+    if (Array.isArray(member.profile_photos)) {
+      list = member.profile_photos.filter(Boolean);
+    } else if (typeof member.profile_photos === "string") {
+      try {
+        const parsed = JSON.parse(member.profile_photos);
+        if (Array.isArray(parsed)) list = parsed.filter(Boolean);
+      } catch {
+        // ignore
+      }
+    }
+
+    if (list.length > 0) return list;
+    if (photo) return [photo];
+    return [];
+  })();
+
   const age = member.age || null;
-  const locationText = [member.city, member.country].filter(Boolean).join(", ");
+  const locationText = [member.city, member.country]
+    .filter(Boolean)
+    .join(", ");
 
   // =====================================================
   // MAIN UI
@@ -381,26 +397,45 @@ function MemberProfile() {
           <FiArrowLeft /> {t("memberProfile.backToDiscovery")}
         </button>
 
-  {/* Logo on the right */}
-  <div className="likes-logo">
-    <img
-      src={umurangaLogo}
-      alt="UMUHUZA"
-      style={{ height: 60, objectFit: "contain" }}
-    />
-  </div>
+        <div className="likes-logo">
+          <img
+            src={umurangaLogo}
+            alt="UMUHUZA"
+            style={{ height: 60, objectFit: "contain" }}
+          />
+        </div>
       </div>
 
       {/* Hero Section */}
       <section className="profile-hero">
-        {/* Photo */}
         <div className="profile-photo-wrapper">
-          {photo ? (
-            <img
-              src={photo}
-              alt={name}
-              className="large-profile-photo"
-            />
+          {allPhotos.length > 0 ? (
+            <>
+              <img
+                src={allPhotos[activePhotoIndex] || allPhotos[0]}
+                alt={name}
+                className="large-profile-photo"
+              />
+
+              {allPhotos.length > 1 && (
+                <div className="member-photo-thumbs">
+                  {allPhotos.map((url, index) => (
+                    <button
+                      key={`${url}-${index}`}
+                      type="button"
+                      className={
+                        index === activePhotoIndex
+                          ? "member-photo-thumb active"
+                          : "member-photo-thumb"
+                      }
+                      onClick={() => setActivePhotoIndex(index)}
+                    >
+                      <img src={url} alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           ) : (
             <div className="large-profile-photo placeholder">
               <span style={{ fontSize: 80 }}>❤️</span>
@@ -409,7 +444,7 @@ function MemberProfile() {
 
           {member.online && (
             <div className="photo-online-badge">
-             <span></span> {t("memberProfile.onlineNow")}
+              <span></span> {t("memberProfile.onlineNow")}
             </div>
           )}
         </div>
@@ -419,7 +454,8 @@ function MemberProfile() {
           <div className="profile-status-row">
             {member.online && (
               <span className="online-badge">
-                <span className="status-dot"></span> {t("memberProfile.onlineNow")}
+                <span className="status-dot"></span>{" "}
+                {t("memberProfile.onlineNow")}
               </span>
             )}
             {member.verified && (
@@ -457,7 +493,9 @@ function MemberProfile() {
             </button>
 
             <button
-              className={`profile-interest-btn ${interestSent ? "interest-sent" : ""}`}
+              className={`profile-interest-btn ${
+                interestSent ? "interest-sent" : ""
+              }`}
               onClick={handleInterest}
               disabled={interestSent || interestLoading}
             >
@@ -480,146 +518,144 @@ function MemberProfile() {
         </div>
       </section>
 
-{/* Content */}
-<section className="profile-content">
+      {/* Content */}
+      <section className="profile-content">
+        {/* ABOUT */}
+        <div className="profile-section">
+          <div className="section-title">
+            <span className="section-icon">💕</span>
+            {t("memberProfile.about") || "About"} {name.split(" ")[0]}
+          </div>
+          <p>
+            {member.about ||
+              member.aboutYou ||
+              t("memberProfile.defaultAbout") ||
+              "This member hasn't written about themselves yet."}
+          </p>
+        </div>
 
-  {/* ===================== ABOUT ===================== */}
-  <div className="profile-section">
-    <div className="section-title">
-      <span className="section-icon">💕</span>
-      {t("memberProfile.about") || "About"} {name.split(" ")[0]}
-    </div>
-    <p>
-      {member.about ||
-        member.aboutYou ||
-        t("memberProfile.defaultAbout") ||
-        "This member hasn't written about themselves yet."}
-    </p>
-  </div>
+        {/* MORE ABOUT */}
+        {(member.personal_status ||
+          member.looking_for_gender ||
+          member.relation_goal) && (
+          <div className="profile-section">
+            <div className="section-title">
+              <span className="section-icon">👤</span>
+              More About {name.split(" ")[0]}
+            </div>
 
-  {/* ===================== MORE ABOUT ===================== */}
-  {(member.personal_status ||
-    member.looking_for_gender ||
-    member.relation_goal) && (
-    <div className="profile-section">
-      <div className="section-title">
-        <span className="section-icon">👤</span>
-        More About {name.split(" ")[0]}
-      </div>
+            <div className="about-details-grid">
+              {member.personal_status && (
+                <div className="about-detail-item">
+                  <span className="detail-label">Personal Status</span>
+                  <span className="detail-value">
+                    {formatLabel(member.personal_status)}
+                  </span>
+                </div>
+              )}
 
-      <div className="about-details-grid">
-        {member.personal_status && (
-          <div className="about-detail-item">
-            <span className="detail-label">Personal Status</span>
-            <span className="detail-value">
-              {formatLabel(member.personal_status)}
-            </span>
+              {member.looking_for_gender && (
+                <div className="about-detail-item">
+                  <span className="detail-label">Looking For</span>
+                  <span className="detail-value">
+                    {formatLabel(member.looking_for_gender)}
+                  </span>
+                </div>
+              )}
+
+              {member.relation_goal && (
+                <div className="about-detail-item">
+                  <span className="detail-label">Relationship Goal</span>
+                  <span className="detail-value">
+                    {formatLabel(member.relation_goal)}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        {member.looking_for_gender && (
-          <div className="about-detail-item">
-            <span className="detail-label">Looking For</span>
-            <span className="detail-value">
-              {formatLabel(member.looking_for_gender)}
-            </span>
+        {/* INTERESTS */}
+        <div className="profile-section">
+          <div className="section-title">
+            <span className="section-icon">❤️</span>
+            <h2>{t("memberProfile.interests") || "Interests"}</h2>
           </div>
-        )}
 
-        {member.relation_goal && (
-          <div className="about-detail-item">
-            <span className="detail-label">Relationship Goal</span>
-            <span className="detail-value">
-              {formatLabel(member.relation_goal)}
-            </span>
+          <div className="profile-interests">
+            {(() => {
+              let interests =
+                member.interests ||
+                member.hobbies ||
+                member.user_interests ||
+                [];
+
+              if (typeof interests === "string") {
+                interests = interests
+                  .split(",")
+                  .map((i) => i.trim())
+                  .filter(Boolean);
+              }
+
+              if (!Array.isArray(interests)) {
+                interests = [];
+              }
+
+              if (interests.length === 0) {
+                return (
+                  <p style={{ color: "#9ca3af", fontSize: 14 }}>
+                    No interests added yet.
+                  </p>
+                );
+              }
+
+              return interests.map((interest, index) => (
+                <span key={index}>{interest}</span>
+              ));
+            })()}
           </div>
-        )}
-      </div>
-    </div>
-  )}
+        </div>
 
-  {/* ===================== INTERESTS (REAL DATA) ===================== */}
-  <div className="profile-section">
-    <div className="section-title">
-      <span className="section-icon">❤️</span>
-      <h2>{t("memberProfile.interests") || "Interests"}</h2>
-    </div>
+        {/* LOOKING FOR */}
+        <div className="profile-section looking-section">
+          <div className="section-title">
+            <span className="section-icon">💕</span>
+            <h2>
+              {t("memberProfile.lookingForTitle") ||
+                "What They're Looking For"}
+            </h2>
+          </div>
+          <div className="connection-box">
+            <div className="connection-icon">❤️</div>
+            <div>
+              <h3>
+                {formatLabel(member.relation_goal) ||
+                  member.lookingFor ||
+                  t("memberProfile.meaningfulConnection") ||
+                  "Meaningful connection"}
+              </h3>
+              <p>
+                {t("memberProfile.lookingForDescription") ||
+                  "This person is looking for a genuine and meaningful connection."}
+              </p>
+            </div>
+          </div>
+        </div>
 
-    <div className="profile-interests">
-      {(() => {
-        // Try different possible column names
-        let interests =
-          member.interests ||
-          member.hobbies ||
-          member.user_interests ||
-          [];
-
-        // If it's a string, turn it into an array
-        if (typeof interests === "string") {
-          interests = interests
-            .split(",")
-            .map((i) => i.trim())
-            .filter(Boolean);
-        }
-
-        // If it's not an array yet
-        if (!Array.isArray(interests)) {
-          interests = [];
-        }
-
-        if (interests.length === 0) {
-          return (
-            <p style={{ color: "#9ca3af", fontSize: 14 }}>
-              No interests added yet.
+        {/* SAFETY */}
+        <div className="profile-safety">
+          <div className="safety-icon">
+            <FiCheckCircle />
+          </div>
+          <div>
+            <strong>{t("memberProfile.staySafe") || "Stay Safe"}</strong>
+            <p>
+              {t("memberProfile.safetyDescription") ||
+                "Never share personal financial information and always meet in public places."}
             </p>
-          );
-        }
-
-        return interests.map((interest, index) => (
-          <span key={index}>{interest}</span>
-        ));
-      })()}
-    </div>
-  </div>
-
-  {/* ===================== LOOKING FOR ===================== */}
-  <div className="profile-section looking-section">
-    <div className="section-title">
-      <span className="section-icon">💕</span>
-      <h2>{t("memberProfile.lookingForTitle") || "What They're Looking For"}</h2>
-    </div>
-    <div className="connection-box">
-      <div className="connection-icon">❤️</div>
-      <div>
-        <h3>
-          {formatLabel(member.relation_goal) ||
-            member.lookingFor ||
-            t("memberProfile.meaningfulConnection") ||
-            "Meaningful connection"}
-        </h3>
-        <p>
-          {t("memberProfile.lookingForDescription") ||
-            "This person is looking for a genuine and meaningful connection."}
-        </p>
-      </div>
-    </div>
-  </div>
-
-  {/* ===================== SAFETY ===================== */}
-  <div className="profile-safety">
-    <div className="safety-icon">
-      <FiCheckCircle />
-    </div>
-    <div>
-      <strong>{t("memberProfile.staySafe") || "Stay Safe"}</strong>
-      <p>
-        {t("memberProfile.safetyDescription") ||
-          "Never share personal financial information and always meet in public places."}
-      </p>
-    </div>
-  </div>
-
-</section>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

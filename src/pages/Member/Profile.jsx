@@ -204,11 +204,15 @@ const compressImage = (file, quality = 0.7, maxWidth = 800) => {
   });
 };
 
+
+
+
 const handlePhotoUpload = async (event) => {
   const file = event.target.files?.[0];
   if (!file || !currentUser) return;
 
   const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
   if (!allowedTypes.includes(file.type)) {
     setPhotoError("Only JPG, PNG, and WEBP images are allowed.");
     event.target.value = "";
@@ -219,42 +223,74 @@ const handlePhotoUpload = async (event) => {
     setUploadingPhoto(true);
     setPhotoError("");
 
+// Check original image size (maximum 4 MB)
+if (file.size > MAX_PHOTO_SIZE) {
+  setPhotoError("Image must be smaller than 4 MB.");
+  event.target.value = "";
+  return;
+}
+
     // ===============================
     // 1. Compress the image
     // ===============================
-    const compressedFile = await compressImage(file, 0.7, 800); // quality 0.7, max width 800px
+    const compressedFile = await compressImage(file, 0.7, 800);
 
     // ===============================
-    // 2. Upload compressed file
+    // 2. Request secure R2 upload URL
     // ===============================
-    const fileExt = "jpg"; // force jpg for better compression
-    const fileName = `${currentUser.id}-${Date.now()}.${fileExt}`;
-    const filePath = fileName;
+    const { data, error } = await supabase.functions.invoke(
+      "r2-upload-url",
+      {
+        body: {
+          category: "avatar",
+          role: "main",
+          contentType: "image/jpeg",
+          fileSize: compressedFile.size,
+          index: 0,
+        },
+      }
+    );
 
-    const { error: uploadError } = await supabase.storage
-      .from("avatars")
-      .upload(filePath, compressedFile, {
-        cacheControl: "3600",
-        upsert: true,
-        contentType: "image/jpeg",
-      });
+    if (error) {
+      throw new Error(
+        `Unable to prepare avatar upload: ${error.message}`
+      );
+    }
 
-    if (uploadError) {
-      console.error("Upload error:", uploadError);
-      throw new Error(uploadError.message || "Upload failed");
+    if (!data?.uploadUrl || !data?.objectKey) {
+      throw new Error("Invalid Cloudflare upload response.");
     }
 
     // ===============================
-    // 3. Get public URL
+    // 3. Upload image directly to R2
     // ===============================
-    const { data: urlData } = supabase.storage
-      .from("avatars")
-      .getPublicUrl(filePath);
+    const uploadResponse = await fetch(data.uploadUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "image/jpeg",
+      },
+      body: compressedFile,
+    });
 
-    const publicUrl = urlData.publicUrl;
+    if (!uploadResponse.ok) {
+      throw new Error(
+        `Cloudflare upload failed (${uploadResponse.status}).`
+      );
+    }
+
+  
+    // ===============================
+    // 4. Generate public R2 URL
+    // ===============================
+    const encodedKey = data.objectKey
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+
+    const publicUrl = `https://media.umuhuza.online/${encodedKey}`;
 
     // ===============================
-    // 4. Save URL in profiles table
+    // 5. Save URL in profiles table
     // ===============================
     const { error: updateError } = await supabase
       .from("profiles")
@@ -266,19 +302,26 @@ const handlePhotoUpload = async (event) => {
 
     if (updateError) throw updateError;
 
-    // Update UI
+    // ===============================
+    // 6. Update UI
+    // ===============================
     setProfile((prev) => ({
       ...prev,
       profile_photo_url: publicUrl,
     }));
+
   } catch (err) {
     console.error("Photo upload error:", err);
     setPhotoError(err.message || "Unable to upload photo.");
   } finally {
     setUploadingPhoto(false);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   }
 };
+
 
   // =====================================================
   // DELETE PHOTO
