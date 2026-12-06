@@ -1,13 +1,18 @@
-﻿import { useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiHeart, FiMessageCircle, FiEye, FiBookOpen } from "react-icons/fi";
+﻿
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  FiArrowLeft,
+  FiHeart,
+  FiMessageCircle,
+  FiEye,
+} from "react-icons/fi";
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
-import { useMemo } from "react";
-
-// Import the 9 images
-
+import { supabase } from "../../lib/supabase";
 import "./Menyanibi.css";
 
-const posts = [
+// Fallback articles in case the database cannot be reached.
+const fallbackPosts = [
   {
     id: "1",
     title: "Dore ibimenyetso 10 bikwereka ko umukobwa akwiyumvamo",
@@ -99,13 +104,72 @@ const posts = [
     image: "https://media.umuhuza.online/menyanibi/post9.jpg",
   },
 ];
+
+function formatCount(value) {
+  const number = Number(value || 0);
+
+  if (number >= 1000000) {
+    return `${(number / 1000000).toFixed(1).replace(/\.0$/, "")}m`;
+  }
+
+  if (number >= 1000) {
+    return `${(number / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  }
+
+  return String(number);
+}
+
+function mapDatabasePost(row) {
+  return {
+    id: row.legacy_id || row.slug,
+    slug: row.slug,
+    title: row.title,
+    category: row.category,
+    preview: row.preview,
+    image: row.cover_image_url,
+    likes: formatCount(row.likes_count),
+    comments: formatCount(row.comments_count),
+    views: formatCount(row.views_count),
+  };
+}
+
 function Menyanibi() {
   const navigate = useNavigate();
+  const [posts, setPosts] = useState(fallbackPosts);
 
-  // Shuffle posts randomly every time the page loads
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadPosts() {
+      const { data, error } = await supabase
+        .from("menyanibi_posts")
+        .select(
+          "legacy_id, slug, title, category, preview, cover_image_url, likes_count, comments_count, views_count"
+        )
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Unable to load Menyanibi articles:", error);
+        return;
+      }
+
+      if (isMounted && data) {
+        setPosts(data.map(mapDatabasePost));
+      }
+    }
+
+    loadPosts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Shuffle articles whenever the list is loaded or updated.
   const shuffledPosts = useMemo(() => {
     return [...posts].sort(() => Math.random() - 0.5);
-  }, []);
+  }, [posts]);
 
   return (
     <div className="menyanibi-page">
@@ -114,6 +178,7 @@ function Menyanibi() {
         <button className="back-btn" onClick={() => navigate("/member-home")}>
           <FiArrowLeft /> Back
         </button>
+
         <div className="menyanibi-logo">
           <img src={umurangaLogo} alt="UMUHUZA" style={{ height: 36 }} />
         </div>
@@ -121,15 +186,14 @@ function Menyanibi() {
 
       {/* Intro */}
       <div className="menyanibi-intro">
-        <h1>ðŸ“– Menyanibi</h1>
+        <h1>Menyanibi</h1>
         <p>Inama z’urukundo n’ibimenyetso by’ukuri</p>
       </div>
 
-      {/* Posts List - now using shuffledPosts */}
+      {/* Published Articles */}
       <div className="menyanibi-list">
         {shuffledPosts.map((post) => (
-          <div key={post.id} className="menyanibi-card">
-            {/* Real Photo */}
+          <div key={post.slug || post.id} className="menyanibi-card">
             <div className="post-cover">
               <img src={post.image} alt={post.title} />
             </div>
@@ -152,9 +216,11 @@ function Menyanibi() {
 
               <button
                 className="read-more-btn"
-                onClick={() => navigate(`/menyanibi/${post.id}`)}
+                onClick={() =>
+                  navigate(`/menyanibi/${post.id}`)
+                }
               >
-                Soma byinshi â†’
+                Soma byinshi
               </button>
             </div>
           </div>
@@ -165,4 +231,3 @@ function Menyanibi() {
 }
 
 export default Menyanibi;
-

@@ -296,6 +296,52 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // =================================================
+    // MENYANIBI ARTICLE IMAGE UPLOADS
+    // ADMIN ONLY
+    // =================================================
+
+    else if (category === "menyanibi") {
+      const adminEmail = "evijecarif57@gmail.com";
+
+      if (
+        user.email?.toLowerCase().trim() !== adminEmail
+      ) {
+        return jsonResponse(req, {
+          error: "Admin access required",
+        }, 403);
+      }
+
+      if (!["cover", "content"].includes(role)) {
+        return jsonResponse(req, {
+          error: "Invalid Menyanibi image role",
+        }, 400);
+      }
+
+      if (contentType !== "image/jpeg") {
+        return jsonResponse(req, {
+          error: "Only JPEG images are supported",
+        }, 400);
+      }
+
+      if (
+        !Number.isFinite(fileSize) ||
+        fileSize <= 0 ||
+        fileSize > 5 * 1024 * 1024
+      ) {
+        return jsonResponse(req, {
+          error: "Menyanibi image must not exceed 5 MB",
+        }, 400);
+      }
+
+      bucket = publicBucket;
+
+      const articleFolder = crypto.randomUUID();
+      const imageId = crypto.randomUUID();
+
+  objectKey = `menyanibi/articles/${articleFolder}/${role}-${imageId}.jpg`;
+    }
+
     else {
       return jsonResponse(req, {
         error: "Invalid upload category",

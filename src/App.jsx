@@ -1,4 +1,4 @@
-import "./App.css";
+﻿import "./App.css";
 
 import {
   BrowserRouter,
@@ -35,6 +35,7 @@ import Login from "./pages/Auth/Login";
 import ForgotPassword from "./pages/Auth/ForgotPassword";
 import Premium from "./pages/Premium/Premium";
 import AdminPayments from "./pages/AdminPayments";
+import AdminMenyanibi from "./pages/AdminMenyanibi";
 import ResetPassword from "./pages/Auth/ResetPassword";
 
 // =========================
@@ -127,7 +128,7 @@ function SessionStartup() {
 
     const checkSavedSession = async () => {
       console.log(
-        "🔐 UMUHUZA: Checking saved Supabase session..."
+        "ðŸ” UMUHUZA: Checking saved Supabase session..."
       );
 
       const {
@@ -139,7 +140,7 @@ function SessionStartup() {
 
       if (error) {
         console.error(
-          "❌ UMUHUZA session check error:",
+          "âŒ UMUHUZA session check error:",
           error
         );
 
@@ -150,23 +151,23 @@ function SessionStartup() {
       const session = data?.session;
 
       console.log(
-        "🔐 UMUHUZA saved session:",
-        session ? "FOUND ✅" : "NOT FOUND ❌"
+        "ðŸ” UMUHUZA saved session:",
+        session ? "FOUND âœ…" : "NOT FOUND âŒ"
       );
 
       if (session?.user) {
         console.log(
-          "👤 UMUHUZA saved user:",
+          "ðŸ‘¤ UMUHUZA saved user:",
           session.user.id
         );
 
         if (location.pathname === "/") {
           console.log(
-            "🏠 → 👤 Existing session detected."
+            "ðŸ  â†’ ðŸ‘¤ Existing session detected."
           );
 
           console.log(
-            "➡️ Redirecting to Member Home..."
+            "âž¡ï¸ Redirecting to Member Home..."
           );
 
           navigate(
@@ -206,7 +207,7 @@ function SessionStartup() {
             fontSize: "40px",
           }}
         >
-          ❤️
+          â¤ï¸
         </div>
 
         <div
@@ -357,7 +358,7 @@ function AndroidNotificationPermission() {
 
     const savePushToken = async (token) => {
       if (!token) {
-        console.warn("⚠️ UMUHUZA: No push token received.");
+        console.warn("âš ï¸ UMUHUZA: No push token received.");
         return;
       }
 
@@ -369,7 +370,7 @@ function AndroidNotificationPermission() {
 
         if (sessionError) {
           console.error(
-            "❌ UMUHUZA: Could not get current user:",
+            "âŒ UMUHUZA: Could not get current user:",
             sessionError
           );
           return;
@@ -377,7 +378,7 @@ function AndroidNotificationPermission() {
 
         if (!user) {
           console.log(
-            "ℹ️ UMUHUZA: No logged-in user yet. Push token will be saved after login."
+            "â„¹ï¸ UMUHUZA: No logged-in user yet. Push token will be saved after login."
           );
           return;
         }
@@ -398,18 +399,18 @@ function AndroidNotificationPermission() {
 
         if (error) {
           console.error(
-            "❌ UMUHUZA: Failed to save push token:",
+            "âŒ UMUHUZA: Failed to save push token:",
             error
           );
           return;
         }
 
         console.log(
-          "✅ UMUHUZA: Push token saved to Supabase."
+          "âœ… UMUHUZA: Push token saved to Supabase."
         );
       } catch (error) {
         console.error(
-          "❌ UMUHUZA: Push token save error:",
+          "âŒ UMUHUZA: Push token save error:",
           error
         );
       }
@@ -434,7 +435,7 @@ function AndroidNotificationPermission() {
           await PushNotifications.checkPermissions();
 
         console.log(
-          "🔔 UMUHUZA notification permission:",
+          "ðŸ”” UMUHUZA notification permission:",
           permission.receive
         );
 
@@ -444,7 +445,7 @@ function AndroidNotificationPermission() {
             await PushNotifications.requestPermissions();
 
           console.log(
-            "🔔 UMUHUZA notification permission result:",
+            "ðŸ”” UMUHUZA notification permission result:",
             permission.receive
           );
         }
@@ -452,7 +453,7 @@ function AndroidNotificationPermission() {
         // User denied notifications.
         if (permission.receive !== "granted") {
           console.log(
-            "🔕 UMUHUZA: Notification permission not granted."
+            "ðŸ”• UMUHUZA: Notification permission not granted."
           );
           return;
         }
@@ -466,7 +467,7 @@ function AndroidNotificationPermission() {
             "registration",
             async (token) => {
               console.log(
-                "📲 UMUHUZA FCM registration token received:",
+                "ðŸ“² UMUHUZA FCM registration token received:",
                 token.value
               );
 
@@ -483,7 +484,7 @@ function AndroidNotificationPermission() {
             "registrationError",
             (error) => {
               console.error(
-                "❌ UMUHUZA FCM registration error:",
+                "âŒ UMUHUZA FCM registration error:",
                 error
               );
             }
@@ -498,7 +499,7 @@ function AndroidNotificationPermission() {
             "pushNotificationActionPerformed",
             (action) => {
               console.log(
-                "🔔 UMUHUZA notification tapped:",
+                "ðŸ”” UMUHUZA notification tapped:",
                 action
               );
 
@@ -517,7 +518,7 @@ function AndroidNotificationPermission() {
         await PushNotifications.register();
 
         console.log(
-          "✅ UMUHUZA: Device registered for push notifications."
+          "âœ… UMUHUZA: Device registered for push notifications."
         );
 
         // ------------------------------------------------
@@ -530,7 +531,7 @@ function AndroidNotificationPermission() {
 
         if (user) {
           console.log(
-            "👤 UMUHUZA: Logged-in user ready for push notifications:",
+            "ðŸ‘¤ UMUHUZA: Logged-in user ready for push notifications:",
             user.id
           );
         }
@@ -545,14 +546,14 @@ function AndroidNotificationPermission() {
                 session?.user
               ) {
                 console.log(
-                  "🔐 UMUHUZA: User signed in. Push notifications ready."
+                  "ðŸ” UMUHUZA: User signed in. Push notifications ready."
                 );
               }
             }
           ).data.subscription;
       } catch (error) {
         console.error(
-          "❌ UMUHUZA push notification setup error:",
+          "âŒ UMUHUZA push notification setup error:",
           error
         );
       }
@@ -734,6 +735,7 @@ function App() {
 />
 
 <Route path="/admin/photo-cleanup" element={<AdminPhotoCleanup />} />
+<Route path="/admin/menyanibi" element={<AdminMenyanibi />} />
 
           {/* =================================================
               INTERESTS
