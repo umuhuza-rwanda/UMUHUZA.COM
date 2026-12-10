@@ -1,7 +1,9 @@
 import "./MemberHome.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
+import AdsterraBanner from "../../components/AdsterraBanner";
+// path may be "../components/AdsterraBanner" depending on your folders
 
 import {
   FiHome,
@@ -31,6 +33,8 @@ import {
 } from "react-icons/fi";
 
 import { supabase } from "../../lib/supabase";
+import { checkMyMembershipAccess } from "../../lib/membership";
+import MembershipRequiredModal from "../../components/MembershipRequiredModal";
 import { useAppPreferences } from "../../context/AppPreferencesContext";
 
 const MATCH_SUGGESTIONS = [
@@ -168,6 +172,8 @@ function MemberHome() {
   const [profileLoading, setProfileLoading] =
     useState(true);
 
+    const [cardPhotoIndex, setCardPhotoIndex] = useState({});
+
   const [loading, setLoading] = useState(true);
 
   const [activeCategory, setActiveCategory] =
@@ -187,6 +193,7 @@ const membersPerPage = 9;
   const [search, setSearch] = useState("");
 
   const [error, setError] = useState("");
+  const [showMembershipModal, setShowMembershipModal] = useState(false);
 
   const [showCommunityLinks, setShowCommunityLinks] =
     useState(false);
@@ -1188,6 +1195,55 @@ useEffect(() => {
     };
   }, [currentUser]);
 
+
+  const getMemberPhotos = (member) => {
+  let list = [];
+
+  if (Array.isArray(member?.profile_photos)) {
+    list = member.profile_photos.filter(Boolean);
+  } else if (typeof member?.profile_photos === "string") {
+    try {
+      const parsed = JSON.parse(member.profile_photos);
+      if (Array.isArray(parsed)) list = parsed.filter(Boolean);
+    } catch {
+      // ignore
+    }
+  }
+
+  const main =
+    member?.profile_photo_thumb_url ||
+    member?.profile_photo_url ||
+    member?.profilePhoto ||
+    member?.photo ||
+    "";
+
+  if (list.length > 0) return list;
+  if (main) return [main];
+  return [];
+};
+
+const goCardPrev = (memberId, total) => {
+  if (total <= 1) return;
+  setCardPhotoIndex((prev) => {
+    const current = prev[memberId] || 0;
+    return {
+      ...prev,
+      [memberId]: current === 0 ? total - 1 : current - 1,
+    };
+  });
+};
+
+const goCardNext = (memberId, total) => {
+  if (total <= 1) return;
+  setCardPhotoIndex((prev) => {
+    const current = prev[memberId] || 0;
+    return {
+      ...prev,
+      [memberId]: current === total - 1 ? 0 : current + 1,
+    };
+  });
+};
+
   // =====================================================
   // HELPERS
   // =====================================================
@@ -1781,6 +1837,14 @@ const handleLike = async (member) => {
       return;
     }
 
+    // ===================== MEMBERSHIP CHECK =====================
+    const membershipAllowed = await checkMyMembershipAccess();
+
+    if (!membershipAllowed) {
+      setShowMembershipModal(true);
+      return;
+    }
+
     // ===================== LIKE =====================
     const { error: likeError } = await supabase
       .from("likes")
@@ -1830,7 +1894,7 @@ const handleLike = async (member) => {
     .insert({
       user_id: memberId,
       type: "match",
-      title: "It's a Match! ❤️",
+      title: "It's a Match! \u2764\uFE0F",
       message: "You have a new match",
       related_user_id: currentUser.id,
       is_read: false,
@@ -1867,7 +1931,7 @@ const { data: notificationData, error: notificationError } =
     .insert({
       user_id: memberId,
       type: "like",
-      title: "Someone liked you ❤️",
+      title: "Someone liked you \u2764\uFE0F",
       message: `${senderName} liked your profile.`,
       related_user_id: currentUser.id,
       is_read: false,
@@ -1930,6 +1994,15 @@ const handleInterest = async (member) => {
     // Optional: require email verification
     if (!user.email_confirmed_at) {
       setShowVerificationBox(true);
+      return;
+    }
+
+    
+    // ===================== MEMBERSHIP CHECK =====================
+    const membershipAllowed = await checkMyMembershipAccess();
+
+    if (!membershipAllowed) {
+      setShowMembershipModal(true);
       return;
     }
 
@@ -2017,7 +2090,7 @@ console.log("🔔 INTEREST NOTIFICATION RESULT:", {
         <div className="member-loading-card">
 
           <div className="member-loading-icon">
-            ❤️
+            {"\u2764\uFE0F"}
           </div>
 
           <h2>
@@ -2046,7 +2119,7 @@ console.log("🔔 INTEREST NOTIFICATION RESULT:", {
         <div className="member-loading-card">
 
           <div className="member-loading-icon">
-            ❤️
+            {"\u2764\uFE0F"}
           </div>
 
           <h2>
@@ -2778,7 +2851,7 @@ const handleStartChat = (member) => {
 <section className="member-welcome">
   <div>
     <span className="welcome-label">
-      ❤️ {t("home.welcome") || "WELCOME TO UMUHUZA"}
+      {"\u2764\uFE0F"} {t("home.welcome") || "WELCOME TO UMUHUZA"}
     </span>
 
     <h1>
@@ -2823,214 +2896,284 @@ const handleStartChat = (member) => {
           </div>
         )}
 
-        {/* =================================================
-            DISCOVERY TABS
-        ================================================= */}
 
-        <section className="member-section">
-<div className="section-heading">
-  <div>
-    <h2>
-      💕 {t("home.discoverPeople") || "Discover People"}
-    </h2>
-    <p>
-      {t("home.meaningfulConnection") ||
-        "Find people who could be a meaningful connection."}
-    </p>
-  </div>
 
-  <div className="member-result-count">
-    {filteredMembers.length}{" "}
-    {filteredMembers.length === 1 ? "person" : "people"}
-  </div>
-</div>
-
-          {/* =================================================
-              DISCOVERY TABS
-          ================================================= */}
-
-<div className="discovery-tabs">
-  {[
-    { key: "recommended", label: `💕 ${t("category.recommended") || "Recommended"}` },
-    { key: "male", label: `👨 ${t("category.male") || "Male"}` },
-    { key: "female", label: `👩 ${t("category.female") || "Female"}` },
-    { key: "online", label: `🟢 ${t("category.online") || "Online"}` },
-    { key: "diaspora", label: `🌍 ${t("category.diaspora") || "Diaspora"}` },
-    { key: "new", label: `✨ ${t("category.new") || "New"}` },
-    { key: "verified", label: `✓ ${t("category.verified") || "Verified"}` },
-    { key: "nearby", label: `📍 ${t("category.nearby") || "Nearby"}` },
-  ].map((tab) => (
-    <button
-      key={tab.key}
-      className={`discovery-tab ${activeCategory === tab.key ? "active" : ""}`}
-      onClick={() => {
-        setActiveCategory(tab.key);
-        setCurrentPage(1); // reset page when filter changes
-      }}
-    >
-      {tab.label}
-    </button>
-  ))}
-</div>
 
 
 {/* =================================================
-    MEMBER CARDS
+    DISCOVERY TABS
 ================================================= */}
 
-{refreshableMembers.length === 0 ? (
-  <div className="no-members-card">
-    <div className="no-members-icon">💕</div>
-    <h3>{t("home.noMembers") || "No matching members yet"}</h3>
-    <p>
-      {t("home.tryAnother") ||
-        "We're still growing the UMUHUZA community. Try another category."}
-    </p>
+<section className="member-section">
+  <div className="section-heading">
+    <div>
+      <h2>
+        💕 {t("home.discoverPeople") || "Discover People"}
+      </h2>
+      <p>
+        {t("home.meaningfulConnection") ||
+          "Find people who could be a meaningful connection."}
+      </p>
+    </div>
+
+    <div className="member-result-count">
+      {filteredMembers.length}{" "}
+      {filteredMembers.length === 1 ? "person" : "people"}
+    </div>
   </div>
-) : (
-  <>
-    <div className="member-discovery-grid">
-      {currentMembers.map((member) => {
-        const name =
-          member.full_name ||
-          member.name ||
-          [member.firstName, member.lastName].filter(Boolean).join(" ") ||
-          "UMUHUZA Member";
 
-        const photo =
-          member.profile_photo_thumb_url ||
-          member.profilePhoto ||
-          member.profile_photo_url ||
-          member.profile_photo ||
-          member.photoURL ||
-          member.photo_url ||
-          member.avatar ||
-          member.image ||
-          "";
+  {/* =================================================
+      DISCOVERY TABS
+  ================================================= */}
 
-        const age =
-          member.age ||
-          calculateMemberAge(
-            member.date_of_birth ||
-              member.dateOfBirth ||
-              member.birth_date ||
-              member.birthDate
-          );
+  <div className="discovery-tabs">
+    {[
+      { key: "recommended", label: `💕 ${t("category.recommended") || "Recommended"}` },
+      { key: "male", label: `👨 ${t("category.male") || "Male"}` },
+      { key: "female", label: `👩 ${t("category.female") || "Female"}` },
+      { key: "online", label: `🟢 ${t("category.online") || "Online"}` },
+      { key: "diaspora", label: `🌍 ${t("category.diaspora") || "Diaspora"}` },
+      { key: "new", label: `✨ ${t("category.new") || "New"}` },
+      { key: "verified", label: `✓ ${t("category.verified") || "Verified"}` },
+      { key: "nearby", label: `📍 ${t("category.nearby") || "Nearby"}` },
+    ].map((tab) => (
+      <button
+        key={tab.key}
+        className={`discovery-tab ${activeCategory === tab.key ? "active" : ""}`}
+        onClick={() => {
+          setActiveCategory(tab.key);
+          setCurrentPage(1);
+        }}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
 
-        const interest = getInterestForMember(member.id);
-        const isPending = interest?.status === "pending";
-        const isConnected = interest?.status === "accepted";
+  {/* TOP ADS */}
+  <div className="ad-slot-top">
+    {/* Mobile */}
+    <div className="ad-only-mobile">
+      <AdsterraBanner size="320x50" />
+    </div>
+    {/* Desktop */}
+    <div className="ad-only-desktop">
+      <AdsterraBanner size="468x60" />
+    </div>
+  </div>
 
-        return (
-          <div className="member-card" key={member.id}>
-            <div className="member-photo-wrapper">
-              {photo ? (
-                <img src={photo} alt={name} className="member-photo" />
-              ) : (
-                <div className="member-photo-placeholder">
-                  <FiUser size={48} />
+  {/* =================================================
+      MEMBER CARDS
+  ================================================= */}
+
+  {refreshableMembers.length === 0 ? (
+    <div className="no-members-card">
+      <div className="no-members-icon">💕</div>
+      <h3>{t("home.noMembers") || "No matching members yet"}</h3>
+      <p>
+        {t("home.tryAnother") ||
+          "We're still growing the UMUHUZA community. Try another category."}
+      </p>
+    </div>
+  ) : (
+    <>
+      <div className="member-discovery-grid">
+        {currentMembers.map((member, index) => {
+          const name =
+            member.full_name ||
+            member.name ||
+            [member.firstName, member.lastName].filter(Boolean).join(" ") ||
+            "UMUHUZA Member";
+
+          const photo =
+            member.profile_photo_thumb_url ||
+            member.profilePhoto ||
+            member.profile_photo_url ||
+            member.profile_photo ||
+            member.photoURL ||
+            member.photo_url ||
+            member.avatar ||
+            member.image ||
+            "";
+
+          const age =
+            member.age ||
+            calculateMemberAge(
+              member.date_of_birth ||
+                member.dateOfBirth ||
+                member.birth_date ||
+                member.birthDate
+            );
+
+          const interest = getInterestForMember(member.id);
+          const isPending = interest?.status === "pending";
+          const isConnected = interest?.status === "accepted";
+
+          const photos = getMemberPhotos(member);
+          const photoIndex = cardPhotoIndex[member.id] || 0;
+          const currentPhoto = photos[photoIndex] || photos[0] || photo;
+
+          return (
+            <Fragment key={member.id}>
+              <div className="member-card">
+                <div className="member-photo-wrapper member-card-photo-stage">
+                  {currentPhoto ? (
+                    <img
+                      src={currentPhoto}
+                      alt={name}
+                      className="member-photo"
+                    />
+                  ) : (
+                    <div className="member-photo-placeholder">
+                      <FiUser size={48} />
+                    </div>
+                  )}
+
+                  {photos.length > 1 && (
+                    <div className="card-photo-count">
+                      {photoIndex + 1} / {photos.length}
+                    </div>
+                  )}
+
+                  {photos.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        className="card-photo-nav card-photo-prev"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          goCardPrev(member.id, photos.length);
+                        }}
+                        aria-label="Previous photo"
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        className="card-photo-nav card-photo-next"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          goCardNext(member.id, photos.length);
+                        }}
+                        aria-label="Next photo"
+                      >
+                        ›
+                      </button>
+                    </>
+                  )}
+
+                  {member.online && (
+                    <span className="member-online-badge">🟢 Online</span>
+                  )}
+
+                  {member.verified && (
+                    <span className="member-verified-badge">✓ Verified</span>
+                  )}
+                </div>
+
+                <div className="member-info">
+                  <h3>
+                    {name}
+                    {age ? `, ${age}` : ""}
+                  </h3>
+
+                  {(() => {
+                    const myCoords = getCoordsFromLocation(
+                      currentUserProfile?.city || currentUserProfile?.location
+                    );
+
+                    const memberCoords = getCoordsFromLocation(
+                      member.city || member.location
+                    );
+
+                    const distanceKm =
+                      myCoords && memberCoords
+                        ? calculateDistanceKm(
+                            myCoords.lat,
+                            myCoords.lng,
+                            memberCoords.lat,
+                            memberCoords.lng
+                          )
+                        : null;
+
+                    return (
+                      <p className="member-location-line">
+                        📍 {member.city || "Location not added"}
+                        {member.country ? `, ${member.country}` : ""}
+                        {distanceKm !== null && (
+                          <>
+                            {" • "}
+                            {Number(distanceKm.toFixed(1))} km
+                          </>
+                        )}
+                      </p>
+                    );
+                  })()}
+
+                  <button
+                    className="member-action-btn"
+                    onClick={() => {
+                      const memberId = member.id || member.uid;
+                      navigate(`/member-profile/${memberId}`, {
+                        state: { member },
+                      });
+                    }}
+                  >
+                    👤 {t("home.viewProfile") || "View Profile"}
+                  </button>
+
+                  <button
+                    className={`member-action-btn like-btn ${
+                      likedMembers.includes(member.id) ? "liked" : ""
+                    }`}
+                    onClick={() => handleLike(member)}
+                  >
+                    {likedMembers.includes(member.id)
+                      ? `\u2764\uFE0F ${t("home.liked") || "Liked"}`
+                      : `♡ ${t("home.like") || "Like"}`}
+                  </button>
+
+                  <button
+                    className={`member-action-btn interest-btn ${
+                      isPending || isConnected ? "sent" : ""
+                    }`}
+                    onClick={() => handleInterest(member)}
+                    disabled={
+                      isPending || isConnected || interestLoading === member.id
+                    }
+                  >
+                    {interestLoading === member.id
+                      ? "Sending..."
+                      : isConnected
+                      ? `🤝 ${t("home.connected") || "Connected"}`
+                      : isPending
+                      ? `✓ ${t("home.interestSent") || "Interest Sent"}`
+                      : `💕 ${t("home.sendInterest") || "Send Interest"}`}
+                  </button>
+
+                  <button
+                    className="member-action-btn chat-btn"
+                    onClick={() => handleStartChat(member)}
+                  >
+                    💬 {t("home.startChat") || "Start Chat"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Banner after every 6 cards */}
+              {(index + 1) % 6 === 0 && (
+                <div className="ad-slot-feed">
+                  <AdsterraBanner size="300x250" />
                 </div>
               )}
+            </Fragment>
+          );
+        })}
+      </div>
 
-              {member.online && (
-                <span className="member-online-badge">🟢 Online</span>
-              )}
 
-              {member.verified && (
-                <span className="member-verified-badge">✓ Verified</span>
-              )}
-            </div>
 
-            <div className="member-info">
-              <h3>
-                {name}
-                {age ? `, ${age}` : ""}
-              </h3>
 
-              {(() => {
-  const myCoords = getCoordsFromLocation(
-  currentUserProfile?.city || currentUserProfile?.location
-);
-
-const memberCoords = getCoordsFromLocation(
-  member.city || member.location
-);
-
-const distanceKm =
-  myCoords && memberCoords
-    ? calculateDistanceKm(
-        myCoords.lat,
-        myCoords.lng,
-        memberCoords.lat,
-        memberCoords.lng
-      )
-    : null;
-                return (
-                  <p className="member-location-line">
-                    📍 {member.city || "Location not added"}
-                    {member.country ? `, ${member.country}` : ""}
-                    {distanceKm !== null && (
-                      <>
-                        {" • "}
-                        {Number(distanceKm.toFixed(1))} km
-                      </>
-                    )}
-                  </p>
-                );
-              })()}
-
-              <button
-                className="member-action-btn"
-                onClick={() => {
-                  const memberId = member.id || member.uid;
-                  navigate(`/member-profile/${memberId}`, {
-                    state: { member },
-                  });
-                }}
-              >
-                👤 {t("home.viewProfile") || "View Profile"}
-              </button>
-
-              <button
-                className={`member-action-btn like-btn ${
-                  likedMembers.includes(member.id) ? "liked" : ""
-                }`}
-                onClick={() => handleLike(member)}
-              >
-                {likedMembers.includes(member.id)
-                  ? `❤️ ${t("home.liked") || "Liked"}`
-                  : `♡ ${t("home.like") || "Like"}`}
-              </button>
-
-              <button
-                className={`member-action-btn interest-btn ${
-                  isPending || isConnected ? "sent" : ""
-                }`}
-                onClick={() => handleInterest(member)}
-                disabled={
-                  isPending || isConnected || interestLoading === member.id
-                }
-              >
-                {interestLoading === member.id
-                  ? "Sending..."
-                  : isConnected
-                  ? `🤝 ${t("home.connected") || "Connected"}`
-                  : isPending
-                  ? `✓ ${t("home.interestSent") || "Interest Sent"}`
-                  : `💕 ${t("home.sendInterest") || "Send Interest"}`}
-              </button>
-
-              <button
-                className="member-action-btn chat-btn"
-                onClick={() => handleStartChat(member)}
-              >
-                💬 {t("home.startChat") || "Start Chat"}
-              </button>
-            </div>
-          </div>
-        );
-      })}
-    </div>
 
 {/* ===================== PAGINATION ===================== */}
 {true && (
@@ -3076,7 +3219,7 @@ const distanceKm =
     >
       <div className="community-header">
         <div>
-          <h3>Join Our Community ❤️</h3>
+          <h3>Join Our Community {"\u2764\uFE0F"}</h3>
           <p>Connect with real people on WhatsApp & Telegram</p>
         </div>
         <button
@@ -3215,6 +3358,11 @@ const distanceKm =
     </div>
   </div>
 )}
+
+      <MembershipRequiredModal
+        open={showMembershipModal}
+        onClose={() => setShowMembershipModal(false)}
+      />
 
     </div>
   );

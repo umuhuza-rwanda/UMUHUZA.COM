@@ -1266,3 +1266,277 @@
   object-fit: cover;
   display: block;
 }
+
+
+.profile-photo-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.profile-photo-stage .large-profile-photo {
+  width: 100%;
+  display: block;
+  max-height: 560px;
+  object-fit: cover;
+}
+
+/* Counter top-right */
+.photo-count-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Round prev / next buttons */
+.photo-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.photo-nav-btn:hover {
+  transform: translateY(-50%) scale(1.06);
+  background: #fff;
+}
+
+.photo-nav-prev {
+  left: 10px;
+}
+
+.photo-nav-next {
+  right: 10px;
+}
+
+/* Optional dots */
+.photo-dots {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  z-index: 3;
+}
+
+.photo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.photo-dot.active {
+  background: #fff;
+  transform: scale(1.15);
+}
+
+
+
+
+
+
+
+
+
+.profile-photo-wrapper {
+  position: relative;
+}
+
+.profile-photo-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111;
+}
+
+.profile-photo-stage .large-profile-photo {
+  width: 100%;
+  display: block;
+  max-height: 560px;
+  object-fit: cover;
+}
+
+/* Counter — top right of image */
+.photo-count-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Round arrows on left / right center */
+.photo-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  color: #111;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  padding: 0;
+}
+
+.photo-nav-btn:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.photo-nav-prev {
+  left: 12px;
+}
+
+.photo-nav-next {
+  right: 12px;
+}
+
+/* Dots — centered bottom of image */
+.photo-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.photo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.photo-dot.active {
+  background: #ffffff;
+  transform: scale(1.2);
+}
+
+
+/* =====================================================
+   DESKTOP — keep prev/next on sides of the photo
+===================================================== */
+@media (min-width: 900px) {
+  .profile-hero {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .profile-photo-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  .profile-photo-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    border-radius: 16px 0 0 16px;
+    overflow: hidden;
+  }
+
+  .profile-photo-stage .large-profile-photo {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    min-height: 520px;
+    object-fit: cover;
+  }
+
+  /* Force arrows visible on desktop */
+  .photo-nav-btn {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 20;
+    width: 46px;
+    height: 46px;
+    font-size: 32px;
+  }
+
+  .photo-nav-prev {
+    left: 16px;
+  }
+
+  .photo-nav-next {
+    right: 16px;
+  }
+
+  .photo-count-badge {
+    top: 16px;
+    right: 16px;
+    z-index: 20;
+  }
+
+  .photo-dots {
+    bottom: 18px;
+    z-index: 20;
+  }
+}
+
+.photo-nav-btn {
+  background: #15e806;
+  color: #ffffff;
+}
+
+.photo-nav-btn:hover {
+  background: #9f06eb;
+}

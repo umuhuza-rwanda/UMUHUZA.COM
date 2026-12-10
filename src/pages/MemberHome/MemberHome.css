@@ -9282,3 +9282,197 @@ header.member-navbar {
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(190, 18, 60, 0.4);
 }
+
+.member-card-photo-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.member-card-photo {
+  width: 100%;
+  height: 280px; /* match your card height */
+  object-fit: cover;
+  display: block;
+}
+
+.card-photo-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.card-photo-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  padding: 0;
+}
+
+.card-photo-prev {
+  left: 8px;
+}
+
+.card-photo-next {
+  right: 8px;
+}
+
+.card-photo-nav:hover {
+  background: #fff;
+}
+
+
+
+
+.member-card-photo-stage {
+  position: relative;
+}
+
+.card-photo-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.card-photo-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #16a34a;   /* green */
+  color: #ffffff;        /* arrow icon white on green */
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  padding: 0;
+}
+
+.card-photo-nav:hover {
+  background: #15803d;   /* darker green on hover */
+}
+
+
+.photo-nav-btn {
+  background: #15e806;
+  color: #ffffff;
+}
+
+.photo-nav-btn:hover {
+  background: #9f06eb;
+}
+
+.ad-only-desktop { display: none; }
+.ad-only-mobile { display: flex; justify-content: center; }
+
+@media (min-width: 768px) {
+  .ad-only-mobile { display: none; }
+  .ad-only-desktop { display: flex; justify-content: center; }
+}
+
+.ad-slot-feed {
+  grid-column: 1 / -1; /* full width inside CSS grid */
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 16px;
+}
+
+
+/* ===== ADSTERRA RESPONSIVE SLOTS ===== */
+.ad-only-desktop {
+  display: none;
+}
+
+.ad-only-mobile {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .ad-only-mobile {
+    display: none;
+  }
+  .ad-only-desktop {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.ad-slot-top {
+  width: 100%;
+  margin: 12px 0 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.ad-slot-feed {
+  grid-column: 1 / -1;   /* full width inside the CSS grid */
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 20px;
+  width: 100%;
+}
+
+/* ===== ADSTERRA ===== */
+.ad-only-desktop { display: none; }
+.ad-only-mobile { display: flex; justify-content: center; width: 100%; }
+
+@media (min-width: 768px) {
+  .ad-only-mobile { display: none; }
+  .ad-only-desktop { display: flex; justify-content: center; width: 100%; }
+}
+
+.ad-slot-top {
+  width: 100%;
+  margin: 12px 0 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.ad-slot-feed {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 20px;
+  width: 100%;
+}

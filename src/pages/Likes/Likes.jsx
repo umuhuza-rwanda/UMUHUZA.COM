@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiArrowLeft, FiHeart, FiUser } from "react-icons/fi";
 import { supabase } from "../../lib/supabase";
+import { checkMyMembershipAccess } from "../../lib/membership";
+import MembershipRequiredModal from "../../components/MembershipRequiredModal";
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
 import "./Likes.css";
 
 const MATCH_SUGGESTIONS = [
-  "Hi 👋",
+  "Hi ðŸ‘‹",
   "Hey, nice to match with you",
   "How are you today?",
   "Can we meet?",
@@ -20,6 +22,7 @@ function Likes() {
   const [likedMe, setLikedMe] = useState([]);          // people who liked me
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showMembershipModal, setShowMembershipModal] = useState(false);
   const [activeSection, setActiveSection] = useState("likedByMe"); // likedByMe | likedMe
   const [showMatchPopup, setShowMatchPopup] = useState(false);
   const [matchedPerson, setMatchedPerson] = useState(null);
@@ -175,6 +178,16 @@ const handleLikeBack = async (member) => {
       .maybeSingle();
 
     if (!existing) {
+
+      const membershipAllowed = await checkMyMembershipAccess();
+
+      if (!membershipAllowed) {
+
+        setShowMembershipModal(true);
+
+        return;
+
+      }
       const { error } = await supabase.from("likes").insert({
         likerId: currentUser.id,
         likedId: member.id,
@@ -190,7 +203,7 @@ const handleLikeBack = async (member) => {
     await supabase.from("notifications").insert({
       user_id: member.id,
       type: "match",
-      title: "It's a Match! ❤️",
+      title: "It's a Match! â¤ï¸",
       message: "You have a new match",
       related_user_id: currentUser.id,
       is_read: false,
@@ -268,7 +281,7 @@ useEffect(() => {
           <p className="likes-message error">{error}</p>
         ) : currentList.length === 0 ? (
           <div className="likes-empty">
-            <div className="likes-empty-icon">♡</div>
+            <div className="likes-empty-icon">â™¡</div>
             <h3>
               {activeSection === "likedByMe"
                 ? "No likes yet"
@@ -336,7 +349,7 @@ View Profile
   {activeSection === "likedMe" && (
     matchedIds.includes(member.id) ? (
       <button type="button" className="matched-btn" disabled>
-        💕 Matched
+        ðŸ’• Matched
       </button>
     ) : (
       <button
@@ -366,7 +379,7 @@ View Profile
         className="match-popup-close"
         onClick={() => setShowMatchPopup(false)}
       >
-        ✕
+        âœ•
       </button>
 
       <h1 className="match-popup-title">It's a</h1>
@@ -379,7 +392,7 @@ View Profile
           {matchedPerson.photo ? (
             <img src={matchedPerson.photo} alt={matchedPerson.name} />
           ) : (
-            <div className="match-photo-placeholder">💕</div>
+            <div className="match-photo-placeholder">ðŸ’•</div>
           )}
         </div>
       </div>
@@ -426,6 +439,10 @@ View Profile
     </div>
   </div>
 )}
+      <MembershipRequiredModal
+        open={showMembershipModal}
+        onClose={() => setShowMembershipModal(false)}
+      />
 
     </div>
   );

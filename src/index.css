@@ -25,3 +25,12 @@ a {
 button {
   font: inherit;
 }
+
+
+/* Try to push Social Bar to bottom */
+iframe[src*="bicea.org"],
+div[id*="ad"],
+div[class*="ad"] {
+  bottom: 0 !important;
+  top: auto !important;
+}

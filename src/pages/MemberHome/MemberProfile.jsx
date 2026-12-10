@@ -13,6 +13,8 @@ import {
 } from "react-icons/fi";
 
 import { supabase } from "../../lib/supabase";
+import { checkMyMembershipAccess } from "../../lib/membership";
+import MembershipRequiredModal from "../../components/MembershipRequiredModal";
 
 // =====================================================
 // FORMAT LABELS
@@ -46,6 +48,7 @@ function MemberProfile() {
   const [member, setMember] = useState(location.state?.member || null);
   const [loading, setLoading] = useState(!location.state?.member);
   const [error, setError] = useState("");
+  const [showMembershipModal, setShowMembershipModal] = useState(false);
 
   const [currentUser, setCurrentUser] = useState(null);
   const [liked, setLiked] = useState(false);
@@ -180,6 +183,13 @@ function MemberProfile() {
         if (error) throw error;
         setLiked(false);
       } else {
+        const membershipAllowed = await checkMyMembershipAccess();
+
+        if (!membershipAllowed) {
+          setShowMembershipModal(true);
+          return;
+        }
+
         const { error } = await supabase.from("likes").insert({
           likerId: currentUser.id,
           likedId: member.id,
@@ -193,7 +203,7 @@ function MemberProfile() {
         await supabase.from("notifications").insert({
           user_id: member.id,
           type: "like",
-          title: "New Like ❤️",
+          title: "New Like \u2764\uFE0F",
           message: "Someone liked your profile",
           related_user_id: currentUser.id,
           is_read: false,
@@ -233,6 +243,14 @@ function MemberProfile() {
         return;
       }
 
+      
+      const membershipAllowed = await checkMyMembershipAccess();
+
+      if (!membershipAllowed) {
+        setShowMembershipModal(true);
+        return;
+      }
+
       const senderName =
         currentUser.user_metadata?.full_name ||
         currentUser.user_metadata?.name ||
@@ -254,7 +272,7 @@ function MemberProfile() {
       await supabase.from("notifications").insert({
         user_id: member.id,
         type: "interest",
-        title: "New Interest 💕",
+        title: "New Interest \uD83D\uDC95",
         message: `${senderName} is interested in you`,
         related_user_id: currentUser.id,
         is_read: false,
@@ -317,7 +335,7 @@ function MemberProfile() {
             gap: "12px",
           }}
         >
-          <div style={{ fontSize: 40 }}>❤️</div>
+          <div style={{ fontSize: 40 }}>&#x2764;&#xFE0F;</div>
           <p>{t("memberProfile.loading")}</p>
         </div>
       </div>
@@ -331,7 +349,7 @@ function MemberProfile() {
     return (
       <div className="member-profile-page">
         <div className="profile-not-found-card">
-          <div className="profile-not-found-icon">❤️</div>
+          <div className="profile-not-found-icon">&#x2764;&#xFE0F;</div>
           <h2>{t("memberProfile.notFound")}</h2>
           <p>{error || t("memberProfile.notFoundDescription")}</p>
           <button
@@ -386,6 +404,21 @@ function MemberProfile() {
     .filter(Boolean)
     .join(", ");
 
+
+      const goPrevPhoto = () => {
+    if (allPhotos.length <= 1) return;
+    setActivePhotoIndex((i) =>
+      i === 0 ? allPhotos.length - 1 : i - 1
+    );
+  };
+
+  const goNextPhoto = () => {
+    if (allPhotos.length <= 1) return;
+    setActivePhotoIndex((i) =>
+      i === allPhotos.length - 1 ? 0 : i + 1
+    );
+  };
+
   // =====================================================
   // MAIN UI
   // =====================================================
@@ -406,39 +439,77 @@ function MemberProfile() {
         </div>
       </div>
 
+
+
+
+
+
       {/* Hero Section */}
       <section className="profile-hero">
+
+
+
+
         <div className="profile-photo-wrapper">
           {allPhotos.length > 0 ? (
-            <>
+            <div className="profile-photo-stage">
               <img
                 src={allPhotos[activePhotoIndex] || allPhotos[0]}
                 alt={name}
                 className="large-profile-photo"
               />
 
+              {/* Counter top-right */}
               {allPhotos.length > 1 && (
-                <div className="member-photo-thumbs">
-                  {allPhotos.map((url, index) => (
+                <div className="photo-count-badge">
+                  &#x1F5BC; {activePhotoIndex + 1} / {allPhotos.length}
+                </div>
+              )}
+
+              {/* Prev / Next on the sides */}
+              {allPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="photo-nav-btn photo-nav-prev"
+                    onClick={goPrevPhoto}
+                    aria-label="Previous photo"
+                  >
+                    &#x2039;
+                  </button>
+                  <button
+                    type="button"
+                    className="photo-nav-btn photo-nav-next"
+                    onClick={goNextPhoto}
+                    aria-label="Next photo"
+                  >
+                    &#x203A;
+                  </button>
+                </>
+              )}
+
+              {/* Dots centered at bottom of image */}
+              {allPhotos.length > 1 && (
+                <div className="photo-dots">
+                  {allPhotos.map((_, index) => (
                     <button
-                      key={`${url}-${index}`}
+                      key={index}
                       type="button"
                       className={
                         index === activePhotoIndex
-                          ? "member-photo-thumb active"
-                          : "member-photo-thumb"
+                          ? "photo-dot active"
+                          : "photo-dot"
                       }
                       onClick={() => setActivePhotoIndex(index)}
-                    >
-                      <img src={url} alt="" />
-                    </button>
+                      aria-label={`Photo ${index + 1}`}
+                    />
                   ))}
                 </div>
               )}
-            </>
+            </div>
           ) : (
             <div className="large-profile-photo placeholder">
-              <span style={{ fontSize: 80 }}>❤️</span>
+              <span style={{ fontSize: 80 }}>&#x2764;&#xFE0F;</span>
             </div>
           )}
 
@@ -448,6 +519,8 @@ function MemberProfile() {
             </div>
           )}
         </div>
+
+
 
         {/* Info */}
         <div className="profile-main-info">
@@ -478,7 +551,7 @@ function MemberProfile() {
 
           {member.lookingFor && (
             <div className="looking-for-badge">
-              ❤️ {t("memberProfile.lookingFor")}: {member.lookingFor}
+              &#x2764;&#xFE0F; {t("memberProfile.lookingFor")}: {member.lookingFor}
             </div>
           )}
 
@@ -523,7 +596,7 @@ function MemberProfile() {
         {/* ABOUT */}
         <div className="profile-section">
           <div className="section-title">
-            <span className="section-icon">💕</span>
+            <span className="section-icon">&#x1F495;</span>
             {t("memberProfile.about") || "About"} {name.split(" ")[0]}
           </div>
           <p>
@@ -540,7 +613,7 @@ function MemberProfile() {
           member.relation_goal) && (
           <div className="profile-section">
             <div className="section-title">
-              <span className="section-icon">👤</span>
+              <span className="section-icon">&#x1F464;</span>
               More About {name.split(" ")[0]}
             </div>
 
@@ -578,7 +651,7 @@ function MemberProfile() {
         {/* INTERESTS */}
         <div className="profile-section">
           <div className="section-title">
-            <span className="section-icon">❤️</span>
+            <span className="section-icon">&#x2764;&#xFE0F;</span>
             <h2>{t("memberProfile.interests") || "Interests"}</h2>
           </div>
 
@@ -619,14 +692,14 @@ function MemberProfile() {
         {/* LOOKING FOR */}
         <div className="profile-section looking-section">
           <div className="section-title">
-            <span className="section-icon">💕</span>
+            <span className="section-icon">&#x1F495;</span>
             <h2>
               {t("memberProfile.lookingForTitle") ||
                 "What They're Looking For"}
             </h2>
           </div>
           <div className="connection-box">
-            <div className="connection-icon">❤️</div>
+            <div className="connection-icon">&#x2764;&#xFE0F;</div>
             <div>
               <h3>
                 {formatLabel(member.relation_goal) ||
@@ -656,6 +729,11 @@ function MemberProfile() {
           </div>
         </div>
       </section>
+
+      <MembershipRequiredModal
+        open={showMembershipModal}
+        onClose={() => setShowMembershipModal(false)}
+      />
     </div>
   );
 }

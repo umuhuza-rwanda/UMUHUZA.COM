@@ -1,4 +1,4 @@
-
+﻿
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import {
@@ -11,7 +11,10 @@ import { getSignedUrl } from "npm:@aws-sdk/s3-request-presigner@3.1184.0";
 const allowedOrigins = [
   "https://umuhuza.online",
   "https://www.umuhuza.online",
+    "https://umuhuza-com.pages.dev",
   "https://umuhuza-com-a1xv.vercel.app",
+    "https://umuhuza-com.pages.dev",
+  "https://b70f4e1a.umuhuza-com.pages.dev",
   "http://localhost:5173",
   "http://localhost",
   "https://localhost",
@@ -297,6 +300,41 @@ Deno.serve(async (req: Request) => {
     }
 
     // =================================================
+    // =================================================
+    // MEMBERSHIP PAYMENT PROOF UPLOADS
+    // PRIVATE BUCKET — USER'S OWN FOLDER
+    // =================================================
+
+    else if (category === "membership_proof") {
+      const allowedProofTypes: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "application/pdf": "pdf",
+      };
+
+      const extension = allowedProofTypes[contentType];
+
+      if (!extension) {
+        return jsonResponse(req, {
+          error: "Only JPEG, PNG and PDF proofs are supported",
+        }, 400);
+      }
+
+      if (
+        !Number.isFinite(fileSize) ||
+        fileSize <= 0 ||
+        fileSize > 5 * 1024 * 1024
+      ) {
+        return jsonResponse(req, {
+          error: "Payment proof must not exceed 5 MB",
+        }, 400);
+      }
+
+      bucket = privateBucket;
+
+      objectKey =
+        `membership-proofs/${user.id}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+    }
     // MENYANIBI ARTICLE IMAGE UPLOADS
     // ADMIN ONLY
     // =================================================
@@ -353,7 +391,7 @@ Deno.serve(async (req: Request) => {
     const command = new PutObjectCommand({
       Bucket: bucket,
       Key: objectKey,
-      ContentType: "image/jpeg",
+      ContentType: contentType,
     });
 
     const uploadUrl = await getSignedUrl(r2, command, {
@@ -375,3 +413,5 @@ Deno.serve(async (req: Request) => {
     }, 500);
   }
 });
+
+

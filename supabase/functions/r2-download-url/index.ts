@@ -1,4 +1,4 @@
-
+﻿
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import {
@@ -12,6 +12,8 @@ const allowedOrigins = [
   "https://umuhuza.online",
   "https://www.umuhuza.online",
   "https://umuhuza-com-a1xv.vercel.app",
+  "https://umuhuza-com.pages.dev",
+  "https://b70f4e1a.umuhuza-com.pages.dev",
   "http://localhost:5173",
   "http://localhost",
   "https://localhost",
@@ -130,6 +132,111 @@ Deno.serve(async (req: Request) => {
     // 3. Read and validate message ID
 
     const body = await req.json();
+
+    // MEMBERSHIP PAYMENT PROOF DOWNLOAD
+    // ADMIN ONLY — NEVER ACCEPT AN OBJECT PATH FROM THE CLIENT
+
+    const paymentRequestId =
+      typeof body.paymentRequestId === "string"
+        ? body.paymentRequestId.trim()
+        : "";
+
+    if (paymentRequestId) {
+      const {
+        data: isAdmin,
+        error: adminError,
+      } = await supabase.rpc("is_membership_admin");
+
+      if (adminError) {
+        console.error("Membership admin verification error:", adminError);
+
+        return jsonResponse(req, {
+          error: "Unable to verify administrator access",
+        }, 500);
+      }
+
+      if (isAdmin !== true) {
+        return jsonResponse(req, {
+          error: "Administrator access required",
+        }, 403);
+      }
+
+      const {
+        data: paymentRequest,
+        error: paymentRequestError,
+      } = await supabase
+        .from("membership_payment_requests")
+        .select("id, user_id, proof_path")
+        .eq("id", paymentRequestId)
+        .maybeSingle();
+
+      if (paymentRequestError) {
+        console.error(
+          "Membership payment request lookup error:",
+          paymentRequestError,
+        );
+
+        return jsonResponse(req, {
+          error: "Unable to retrieve payment proof",
+        }, 500);
+      }
+
+      if (!paymentRequest || !paymentRequest.proof_path) {
+        return jsonResponse(req, {
+          error: "Payment proof not found",
+        }, 404);
+      }
+
+      const objectKey = paymentRequest.proof_path;
+      const expectedPrefix =
+        `membership-proofs/${paymentRequest.user_id}/`;
+
+      const fileName =
+        typeof objectKey === "string" &&
+        objectKey.startsWith(expectedPrefix)
+          ? objectKey.slice(expectedPrefix.length)
+          : "";
+
+      if (
+        !fileName ||
+        fileName.includes("..") ||
+        fileName.includes("\\") ||
+        !/^[A-Za-z0-9-]+\.(jpg|jpeg|png|pdf)$/i.test(fileName)
+      ) {
+        return jsonResponse(req, {
+          error: "Invalid private payment proof path",
+        }, 409);
+      }
+
+      const r2 = new S3Client({
+        region: "auto",
+        endpoint,
+        credentials: {
+          accessKeyId,
+          secretAccessKey,
+        },
+      });
+
+      const command = new GetObjectCommand({
+        Bucket: privateBucket,
+        Key: objectKey,
+      });
+
+      const downloadUrl = await getSignedUrl(
+        r2,
+        command,
+        {
+          expiresIn: 300,
+        },
+      );
+
+      return jsonResponse(req, {
+        success: true,
+        downloadUrl,
+        expiresIn: 300,
+      });
+    }
+
 
     const messageId =
       typeof body.messageId === "string"
@@ -280,3 +387,4 @@ Deno.serve(async (req: Request) => {
     }, 500);
   }
 });
+

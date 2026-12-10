@@ -1,0 +1,470 @@
+﻿.membership-page {
+  min-height: 100vh;
+  padding: 36px 18px 70px;
+  background: #f5f6fb;
+  color: #202536;
+}
+
+.membership-container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.membership-header {
+  margin-bottom: 34px;
+  padding: 38px 30px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #35145e, #7134a5 60%, #a43c78);
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(66, 29, 100, 0.16);
+}
+
+.membership-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #f5d8ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.membership-header h1 {
+  margin: 0 0 12px;
+  font-size: clamp(27px, 5vw, 40px);
+  font-weight: 850;
+}
+
+.membership-header p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: #f0e8f8;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.membership-section {
+  margin-top: 30px;
+  padding: 27px;
+  border: 1px solid #e9eaf1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 7px 24px rgba(29, 35, 60, 0.045);
+}
+
+.membership-section-heading {
+  margin-bottom: 22px;
+}
+
+.membership-section-heading h2 {
+  margin: 0 0 7px;
+  color: #27243a;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.membership-section-heading p {
+  margin: 0;
+  color: #73788a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.membership-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.membership-plan-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 23px 20px;
+  border: 2px solid #ececf3;
+  border-radius: 16px;
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.membership-plan-selected {
+  border-color: #7836a7;
+  box-shadow: 0 0 0 3px rgba(120, 54, 167, 0.09);
+}
+
+.membership-plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.membership-plan-top h3 {
+  margin: 0;
+  color: #302443;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.membership-plan-duration {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f2ebf8;
+  color: #71369b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.membership-plan-price {
+  margin: 20px 0;
+  color: #71369b;
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -0.7px;
+}
+
+.membership-features {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.membership-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #5f6374;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.membership-features li span {
+  color: #239b68;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.membership-select-button,
+.membership-submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 11px;
+  background: #71369b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.membership-select-button {
+  margin-top: auto;
+  border: 1px solid #71369b;
+  background: #fff;
+  color: #71369b;
+}
+
+.membership-select-button:hover {
+  background: #f6effb;
+}
+
+.membership-select-button.selected,
+.membership-submit-button:hover:not(:disabled) {
+  background: #542479;
+  color: #fff;
+}
+
+.membership-submit-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.membership-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.membership-payment-form {
+  display: grid;
+  gap: 20px;
+}
+
+.membership-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.membership-form-group label {
+  color: #343247;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.membership-form-group input,
+.membership-form-group select {
+  width: 100%;
+  min-height: 47px;
+  padding: 11px 13px;
+  border: 1px solid #dfe1e9;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #29283a;
+  font: inherit;
+  font-size: 14px;
+}
+
+.membership-form-group input:focus,
+.membership-form-group select:focus {
+  border-color: #8246ae;
+  box-shadow: 0 0 0 3px rgba(130, 70, 174, 0.1);
+}
+
+.membership-form-group input[type="file"] {
+  padding: 10px;
+  background: #faf9fc;
+}
+
+.membership-form-group small {
+  color: #777b8a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.membership-optional {
+  color: #858798;
+  font-size: 12px;
+  font-weight: 450;
+}
+
+.membership-file-name {
+  overflow-wrap: anywhere;
+  color: #387a59;
+  font-size: 12px;
+}
+
+.membership-instructions {
+  padding: 19px;
+  border: 1px solid #e8e1ef;
+  border-radius: 13px;
+  background: #faf7fc;
+}
+
+.membership-instructions h3 {
+  margin: 0 0 14px;
+  color: #38264a;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.membership-instruction-card {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #e8e4ed;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.membership-instruction-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.membership-instruction-label {
+  color: #777184;
+  font-size: 12px;
+}
+
+.membership-instruction-card strong {
+  overflow-wrap: anywhere;
+  color: #33233f;
+  font-size: 14px;
+}
+
+.membership-instruction-card p {
+  margin: 9px 0 0;
+  color: #777184;
+  font-size: 12px;
+}
+
+.membership-network-warning {
+  margin: 13px 0 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #fff2e5;
+  color: #9b5316;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.membership-review-note {
+  margin: -7px 0 0;
+  color: #777b8a;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.membership-alert {
+  margin: 18px 0;
+  padding: 14px 17px;
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.membership-alert-error {
+  border: 1px solid #f1c6ca;
+  background: #fff1f2;
+  color: #a12c3a;
+}
+
+.membership-alert-success {
+  border: 1px solid #bce6d0;
+  background: #effaf4;
+  color: #217548;
+}
+
+.membership-history-list {
+  display: grid;
+  gap: 12px;
+}
+
+.membership-history-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px;
+  border: 1px solid #e9eaf0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.membership-history-card h3 {
+  margin: 0 0 9px;
+  color: #30263e;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.membership-history-card p {
+  margin: 5px 0 0;
+  color: #737687;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.membership-admin-note {
+  color: #a05221 !important;
+}
+
+.membership-status {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #f0f0f4;
+  color: #656575;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.membership-status-active,
+.membership-status-approved {
+  background: #e8f7ee;
+  color: #237548;
+}
+
+.membership-status-scheduled,
+.membership-status-pending {
+  background: #fff5df;
+  color: #94651a;
+}
+
+.membership-status-expired,
+.membership-status-rejected {
+  background: #fff0f0;
+  color: #ae3d49;
+}
+
+.membership-empty {
+  margin: 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f8f8fb;
+  color: #777b8b;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.membership-loading {
+  max-width: 500px;
+  margin: 80px auto;
+  padding: 30px;
+  border-radius: 14px;
+  background: #fff;
+  color: #646779;
+  text-align: center;
+  box-shadow: 0 7px 24px rgba(29, 35, 60, 0.06);
+}
+
+@media (max-width: 800px) {
+  .membership-plans-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .membership-plan-card {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 560px) {
+  .membership-page {
+    padding: 20px 12px 45px;
+  }
+
+  .membership-header {
+    padding: 30px 19px;
+    border-radius: 16px;
+  }
+
+  .membership-header p {
+    font-size: 13px;
+  }
+
+  .membership-section {
+    margin-top: 19px;
+    padding: 19px 15px;
+    border-radius: 14px;
+  }
+
+  .membership-section-heading h2 {
+    font-size: 20px;
+  }
+
+  .membership-history-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .membership-status {
+    align-self: flex-start;
+  }
+
+  .membership-instructions {
+    padding: 13px;
+  }
+}

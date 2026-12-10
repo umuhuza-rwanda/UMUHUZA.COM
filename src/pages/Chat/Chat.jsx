@@ -29,6 +29,8 @@ import {
 } from "react-icons/fi";
 
 import { supabase } from "../../lib/supabase";
+import { checkMyMembershipAccess } from "../../lib/membership";
+import MembershipRequiredModal from "../../components/MembershipRequiredModal";
 
 
 // =====================================================
@@ -527,6 +529,24 @@ const [reporting, setReporting] = useState(false);
   const imageInputRef = useRef(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const [showMembershipModal, setShowMembershipModal] = useState(false);
+
+  const checkMembershipBeforeSend = async () => {
+    try {
+      const membershipAllowed = await checkMyMembershipAccess();
+
+      if (!membershipAllowed) {
+        setShowMembershipModal(true);
+        return false;
+      }
+
+      return true;
+    } catch (membershipError) {
+      console.error("Membership verification failed:", membershipError);
+      setError("Unable to verify membership. Please try again.");
+      return false;
+    }
+  };
 
   // =====================================================
   // AUTH
@@ -949,36 +969,36 @@ const handleBlockPerson = async () => {
 // SUGGESTED REPLIES
 // =====================================================
 const SUGGESTED_REPLIES = [
-  "Hi 👋",
+  "Hi ðŸ‘‹",
   "Hey there",
   "How are you today?",
-  "Hope you’re having a good day",
+  "Hope youâ€™re having a good day",
   "Nice to meet you",
   "Your profile caught my attention",
   "I like your smile",
   "Where are you from?",
   "What do you enjoy doing?",
   "Do you like music?",
-  "What’s your favorite food?",
+  "Whatâ€™s your favorite food?",
   "Are you free to chat?",
-  "I’d love to know you better",
+  "Iâ€™d love to know you better",
   "You seem interesting",
   "How was your day?",
-  "Let’s get to know each other",
+  "Letâ€™s get to know each other",
   "What are your hobbies?",
   "Do you like traveling?",
-  "I’d like to talk more",
+  "Iâ€™d like to talk more",
   "Want to chat for a bit?",
   "You look friendly",
   "Hope we can connect",
   "What makes you smile?",
   "Are you looking for something serious?",
-  "Let’s meet someday",
+  "Letâ€™s meet someday",
   "I feel we could get along",
   "Tell me about yourself",
   "What are you passionate about?",
-  "I’d like to know your story",
-  "Have a wonderful day ❤️",
+  "Iâ€™d like to know your story",
+  "Have a wonderful day â¤ï¸",
 ];
 
 const [suggestedReplies, setSuggestedReplies] = useState([]);
@@ -1487,7 +1507,7 @@ const handleUseSuggestion = (text) => {
       return;
     }
 
-    console.log("💬 CHAT TARGET", {
+    console.log("ðŸ’¬ CHAT TARGET", {
       selectedUserId,
       personId: person.id,
       personName:
@@ -1511,7 +1531,7 @@ const handleUseSuggestion = (text) => {
   
 
 // =====================================================
-// CLEANUP EXPIRED CHAT IMAGES — CLOUDFLARE R2
+// CLEANUP EXPIRED CHAT IMAGES â€” CLOUDFLARE R2
 // =====================================================
 
 const cleanupExpiredImages = async () => {
@@ -1860,7 +1880,7 @@ const cleanupExpiredImages = async () => {
                 (status) => {
 
                   console.log(
-                    "🔥 Realtime messages status:",
+                    "ðŸ”¥ Realtime messages status:",
                     status
                   );
 
@@ -2123,7 +2143,7 @@ const cleanupExpiredImages = async () => {
                 "message",
 
               text:
-                `${senderName} sent you a message ❤️`,
+                `${senderName} sent you a message â¤ï¸`,
 
               read:
                 false,
@@ -2298,7 +2318,7 @@ const removeSelectedImage = (imageId) => {
 
 
 // =====================================================
-// SEND IMAGES — CLOUDFLARE R2
+// SEND IMAGES â€” CLOUDFLARE R2
 // =====================================================
 
 const handleSendImages = async () => {
@@ -2310,6 +2330,11 @@ const handleSendImages = async () => {
     sending ||
     uploadingImages
   ) {
+    return;
+  }
+
+  
+  if (!(await checkMembershipBeforeSend())) {
     return;
   }
 
@@ -2403,7 +2428,7 @@ const handleSendImages = async () => {
         .insert({
           conversation_id: conversation.id,
           sender_id: currentUser.id,
-          content: "📷 Image",
+          content: "ðŸ“· Image",
           message_type: "image",
           image_url: objectKey,
           image_path: objectKey,
@@ -2426,7 +2451,7 @@ const handleSendImages = async () => {
         await supabase
           .from("conversations")
           .update({
-            last_message: "📷 Image",
+            last_message: "ðŸ“· Image",
             last_message_at: now,
             last_message_sender_id: currentUser.id,
             updated_at: now,
@@ -2487,7 +2512,11 @@ const handleSendMessage =
       return;
     }
 
-    // ===================================================
+    
+    if (!(await checkMembershipBeforeSend())) {
+      return;
+    }
+// ===================================================
     // CREATE TEMPORARY MESSAGE ID
     // ===================================================
 
@@ -2728,7 +2757,7 @@ const handleSendMessage =
       //
       // DO NOT REMOVE IT.
       //
-      // Keep it visible and show ✕.
+      // Keep it visible and show âœ•.
       //
 
       setMessages(
@@ -2781,6 +2810,11 @@ const handleSendMessage =
       }
 
 
+      
+      if (!(await checkMembershipBeforeSend())) {
+        return;
+      }
+
       try {
 
         setSending(true);
@@ -2821,7 +2855,7 @@ const handleSendMessage =
                 currentUser.id,
 
               content:
-                "❤️",
+                "â¤ï¸",
 
               message_type:
                 "text",
@@ -2855,7 +2889,7 @@ const handleSendMessage =
             .update({
 
               last_message:
-                "❤️",
+                "â¤ï¸",
 
               last_message_at:
                 now,
@@ -3069,7 +3103,7 @@ const mergeServerMessages = (serverMessages) => {
         <div className="chat-empty-state">
 
           <div className="empty-state-icon">
-            ❤️
+            â¤ï¸
           </div>
 
           <h2>
@@ -3110,7 +3144,7 @@ const mergeServerMessages = (serverMessages) => {
         <div className="chat-empty-state">
 
           <div className="empty-state-icon">
-            💕
+            ðŸ’•
           </div>
 
           <h2>
@@ -3180,7 +3214,7 @@ const mergeServerMessages = (serverMessages) => {
         <div className="chat-empty-state">
 
           <div className="empty-state-icon">
-            💕
+            ðŸ’•
           </div>
 
 <h2>{t("noMembers") || "No members available"}</h2>
@@ -3321,7 +3355,7 @@ const mergeServerMessages = (serverMessages) => {
               <div className="no-chat-results">
 
                 <span>
-                  🔍
+                  ðŸ”
                 </span>
 
 {t("chat.noConversationsFound") || "No conversations found"}
@@ -3422,7 +3456,7 @@ const mergeServerMessages = (serverMessages) => {
                         <p>
 
 {person.online
-  ? `🟢 ${t("chat.onlineNow") || "Online now"}`
+  ? `ðŸŸ¢ ${t("chat.onlineNow") || "Online now"}`
   : formatLastSeen(lastSeen)}
 
                         </p>
@@ -3478,7 +3512,7 @@ const mergeServerMessages = (serverMessages) => {
 
       <p>
         {selectedPerson.online
-          ? `🟢 ${t("onlineNow") || "Online now"}`
+          ? `ðŸŸ¢ ${t("onlineNow") || "Online now"}`
           : formatLastSeen(
               selectedPerson.last_seen || selectedPerson.lastSeen
             )}
@@ -3507,7 +3541,7 @@ const mergeServerMessages = (serverMessages) => {
             onClick={handleReportPerson}
             disabled={reporting}
           >
-            🚩 Report
+            ðŸš© Report
           </button>
 
           <button
@@ -3516,7 +3550,7 @@ const mergeServerMessages = (serverMessages) => {
             onClick={handleBlockPerson}
             disabled={blocking}
           >
-            🚫 Block
+            ðŸš« Block
           </button>
         </div>
       )}
@@ -3555,7 +3589,7 @@ const mergeServerMessages = (serverMessages) => {
                   <div className="empty-conversation">
 
                     <div>
-                      💕
+                      ðŸ’•
                     </div>
 
                     <p>
@@ -3569,7 +3603,7 @@ const mergeServerMessages = (serverMessages) => {
                   <div className="empty-conversation">
 
                     <div>
-                      💕
+                      ðŸ’•
                     </div>
 
 <p>
@@ -3769,7 +3803,7 @@ const mergeServerMessages = (serverMessages) => {
                             <div
                               className={`message-bubble ${
                                 messageContent ===
-                                "❤️"
+                                "â¤ï¸"
                                   ? "love-message"
                                   : ""
                               }`}
@@ -3813,10 +3847,10 @@ const mergeServerMessages = (serverMessages) => {
   >
 
     {chatMessage.send_status === "failed"
-      ? "✕"
+      ? "âœ•"
       : chatMessage.send_status === "sending"
-      ? "…"
-      : "✓"}
+      ? "â€¦"
+      : "âœ“"}
 
   </span>
 
@@ -4007,7 +4041,7 @@ const mergeServerMessages = (serverMessages) => {
             <div className="empty-conversation">
 
               <div>
-                💕
+                ðŸ’•
               </div>
 
               <h2>
@@ -4024,6 +4058,11 @@ const mergeServerMessages = (serverMessages) => {
         )}
 
       </main>
+
+      <MembershipRequiredModal
+        open={showMembershipModal}
+        onClose={() => setShowMembershipModal(false)}
+      />
 
     </div>
   );
