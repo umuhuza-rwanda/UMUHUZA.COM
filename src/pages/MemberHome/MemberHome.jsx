@@ -1,7 +1,14 @@
 import "./MemberHome.css";
 import { useEffect, useMemo, useState, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
+
+import {
+  MenyanibiNativeAd,
+  Menyanibi728Ad,
+} from "../../components/MenyanibiAds";
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
+
+
 import AdsterraBanner from "../../components/AdsterraBanner";
 // path may be "../components/AdsterraBanner" depending on your folders
 
@@ -2950,17 +2957,22 @@ const handleStartChat = (member) => {
     ))}
   </div>
 
-  {/* TOP ADS */}
-  <div className="ad-slot-top">
-    {/* Mobile */}
-    <div className="ad-only-mobile">
-      <AdsterraBanner size="320x50" />
-    </div>
-    {/* Desktop */}
-    <div className="ad-only-desktop">
-      <AdsterraBanner size="468x60" />
-    </div>
+
+
+
+{/* TOP ADS */}
+<div className="ad-slot-top">
+  {/* Mobile */}
+  <div className="ad-only-mobile">
+    <AdsterraBanner size="320x50" />
   </div>
+
+  {/* Desktop */}
+  <div className="ad-only-desktop">
+    <Menyanibi728Ad />
+  </div>
+</div>
+
 
   {/* =================================================
       MEMBER CARDS
@@ -3161,11 +3173,12 @@ const handleStartChat = (member) => {
               </div>
 
               {/* Banner after every 6 cards */}
-              {(index + 1) % 6 === 0 && (
-                <div className="ad-slot-feed">
-                  <AdsterraBanner size="300x250" />
-                </div>
-              )}
+{/* Native Banner once after the 6th card */}
+{index + 1 === 6 && (
+  <div className="ad-slot-feed">
+    <MenyanibiNativeAd />
+  </div>
+)}
             </Fragment>
           );
         })}

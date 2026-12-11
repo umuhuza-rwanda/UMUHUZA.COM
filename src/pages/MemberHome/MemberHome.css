@@ -9476,3 +9476,31 @@ header.member-navbar {
   padding: 12px 0 20px;
   width: 100%;
 }
+
+.ad-slot-feed {
+  grid-column: 1 / -1;          /* take full width of the grid */
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 20px 12px;
+  margin: 8px 0 20px;
+  box-sizing: border-box;
+}
+
+.ad-slot-feed .menyanibi-native-ad {
+  width: 100%;
+  max-width: 720px;             /* looks good on both mobile & desktop */
+}
+
+.ad-slot-top {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 8px;
+  margin-bottom: 10px;
+}
+
+.ad-slot-top .menyanibi-728-ad {
+  max-width: 100%;
+  overflow: hidden;
+}
