@@ -1,6 +1,6 @@
 ﻿
 
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FiArrowLeft,
@@ -11,6 +11,14 @@ import {
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
 import { supabase } from "../../lib/supabase";
 import "./Menyanibi.css";
+import AdsterraBanner from "../../components/AdsterraBanner";
+
+
+import {
+  MenyanibiNativeAd,
+  Menyanibi728Ad,
+  MenyanibiSmartlink,
+} from "../../components/MenyanibiAds";
 
 // Fallback articles in case the database cannot be reached.
 const fallbackPosts = [
@@ -138,6 +146,23 @@ function Menyanibi() {
   const navigate = useNavigate();
   const [posts, setPosts] = useState(fallbackPosts);
 
+
+  const [isDesktop, setIsDesktop] = useState(
+  () => window.matchMedia("(min-width: 768px)").matches
+);
+
+useEffect(() => {
+  const media = window.matchMedia("(min-width: 768px)");
+
+  const updateDevice = () => setIsDesktop(media.matches);
+
+  media.addEventListener("change", updateDevice);
+
+  return () => media.removeEventListener("change", updateDevice);
+}, []);
+
+
+
   useEffect(() => {
     let isMounted = true;
 
@@ -191,42 +216,71 @@ function Menyanibi() {
         <p>Inama z’urukundo n’ibimenyetso by’ukuri</p>
       </div>
 
+
+
+     <div className="menyanibi-top-ad">
+  {isDesktop ? (
+    <Menyanibi728Ad />
+  ) : (
+    <AdsterraBanner size="320x50" />
+  )}
+</div>
+
+
+
+
+
       {/* Published Articles */}
-      <div className="menyanibi-list">
-        {shuffledPosts.map((post) => (
-          <div key={post.slug || post.id} className="menyanibi-card">
-            <div className="post-cover">
-              <img src={post.image} alt={post.title} />
-            </div>
 
-            <div className="menyanibi-card-body">
-              <div className="menyanibi-card-top">
-                <span className={`post-tag ${post.category.toLowerCase()}`}>
-                  {post.category}
-                </span>
-              </div>
+<div className="menyanibi-list">
+  {shuffledPosts.map((post, index) => (
+    <React.Fragment key={post.slug || post.id}>
+      <div className="menyanibi-card">
+        <div className="post-cover">
+          <img src={post.image} alt={post.title} />
+        </div>
 
-              <h3 className="post-title-green">{post.title}</h3>
-              <p>{post.preview}</p>
-
-              <div className="menyanibi-card-stats">
-                <span><FiHeart /> {post.likes}</span>
-                <span><FiMessageCircle /> {post.comments}</span>
-                <span><FiEye /> {post.views}</span>
-              </div>
-
-              <button
-                className="read-more-btn"
-                onClick={() =>
-                  navigate(`/menyanibi/${post.id}`)
-                }
-              >
-                Soma byinshi
-              </button>
-            </div>
+        <div className="menyanibi-card-body">
+          <div className="menyanibi-card-top">
+            <span className={`post-tag ${post.category.toLowerCase()}`}>
+              {post.category}
+            </span>
           </div>
-        ))}
+
+          <h3 className="post-title-green">{post.title}</h3>
+          <p>{post.preview}</p>
+
+          <div className="menyanibi-card-stats">
+            <span><FiHeart /> {post.likes}</span>
+            <span><FiMessageCircle /> {post.comments}</span>
+            <span><FiEye /> {post.views}</span>
+          </div>
+
+          <button
+            className="read-more-btn"
+            onClick={() => navigate(`/menyanibi/${post.id}`)}
+          >
+            Soma byinshi
+          </button>
+        </div>
       </div>
+
+
+
+{(index + 1) % 3 === 0 && (index + 1) !== 9 && (
+  <MenyanibiNativeAd />
+)}
+
+      {(index + 1) === 6 && (
+        <MenyanibiSmartlink />
+      )}
+    </React.Fragment>
+  ))}
+</div>
+
+
+
+
     </div>
   );
 }

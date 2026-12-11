@@ -430,3 +430,95 @@ padding: 0 18px;
   margin-top: 18px !important;
   margin-bottom: 6px !important;
 }
+
+
+/* ========== MENYANIBI ADVERTISEMENTS ========== */
+
+.menyanibi-native-ad,
+.menyanibi-728-ad,
+.menyanibi-smartlink {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 12px 0;
+  overflow: hidden;
+}
+
+.menyanibi-ad-label {
+  display: block;
+  color: #a78bfa;
+  font-size: 10px;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.menyanibi-native-ad > div {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.menyanibi-728-ad {
+  display: none;
+}
+
+.menyanibi-728-ad > div {
+  width: 728px;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.menyanibi-smartlink {
+  background: linear-gradient(135deg, #1e1b4b, #2e1065);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.menyanibi-smartlink a {
+  color: #4ade80;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menyanibi-smartlink a:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .menyanibi-728-ad {
+    display: flex;
+  }
+}
+
+
+
+.menyanibi-top-ad {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .menyanibi-top-ad .adsterra-wrap {
+    width: 100%;
+    min-height: 50px;
+    margin: 8px 0;
+  }
+
+  .menyanibi-top-ad .adsterra-wrap > div {
+    max-width: 100%;
+  }
+}
