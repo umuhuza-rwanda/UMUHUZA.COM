@@ -56,6 +56,7 @@ function MemberProfile() {
   const [interestLoading, setInterestLoading] = useState(false);
   const [likeLoading, setLikeLoading] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const SMARTLINK = "https://asiafilm.org/4/50514a614d2e143b412673cc5cc60801";
 
   // =====================================================
   // LOAD CURRENT USER
@@ -585,9 +586,19 @@ function MemberProfile() {
             </button>
           </div>
 
-          <p style={{ marginTop: 12, fontSize: 13, color: "#7c3aed" }}>
-            send message to start chat for free
-          </p>
+<p style={{ marginTop: 12, fontSize: 13, color: "#7c3aed" }}>
+  send message to start chat for free
+</p>
+
+{/* ===== SMARTLINK / OFFER BUTTON ===== */}
+<a
+  href={SMARTLINK}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="profile-offer-btn"
+>
+  🎁 Special Offer
+</a>
         </div>
       </section>
 

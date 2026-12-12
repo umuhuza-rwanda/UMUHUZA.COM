@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiHeart, FiUsers, FiBell } from "react-icons/fi";
+import { FiArrowLeft, FiHeart, FiUsers, FiBell, FiGift, FiExternalLink } from "react-icons/fi";
 import { supabase } from "../../lib/supabase";
 import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
 import "./Dating.css";
@@ -131,6 +131,30 @@ setMatchesCount(matches);
     <div className="dating-card-count">{matchesCount}</div>
   </button>
 
+  
+{/* SMARTLINK / OFFER - Add this below Notifications */}
+<button
+  className="dating-card offer-card"
+  onClick={() =>
+    window.open(
+      "https://asiafilm.org/4/50514a614d2e143b412673cc5cc60801",
+      "_blank",
+      "noopener,noreferrer"
+    )
+  }
+>
+  <div className="dating-card-icon">
+    <FiGift size={32} />
+  </div>
+  <div className="dating-card-text">
+    <h3>Special Offer 🔥</h3>
+    <p>Exclusive deals & smartlink offers for you & ads</p>
+  </div>
+  <div className="dating-card-count offer-arrow">
+    <FiExternalLink size={20} />
+  </div>
+</button>
+
   {/* INTERESTS */}
   <button
     className="dating-card interests-card"
@@ -160,6 +184,9 @@ setMatchesCount(matches);
     </div>
     <div className="dating-card-count">{notificationsCount}</div>
   </button>
+
+
+
 
 </div>
     </div>

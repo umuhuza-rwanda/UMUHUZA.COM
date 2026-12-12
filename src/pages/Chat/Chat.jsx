@@ -22,6 +22,7 @@ import {
   FiMoreVertical,
   FiPhone,
   FiImage,
+
   FiHeart,
   FiCheckCircle,
   FiUser,
@@ -597,6 +598,7 @@ const [reporting, setReporting] = useState(false);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [showMembershipModal, setShowMembershipModal] = useState(false);
+  const SMARTLINK = "https://asiafilm.org/4/50514a614d2e143b412673cc5cc60801";
 
   const checkMembershipBeforeSend = async () => {
     try {
@@ -3006,6 +3008,84 @@ content:
     };
 
 
+
+
+// =====================================================
+// SEND SMARTLINK (Offer button)
+// =====================================================
+const handleSendSmartlink = async () => {
+  if (!currentUser || !selectedPerson || sending || uploadingImages) {
+    return;
+  }
+
+  if (!(await checkMembershipBeforeSend())) {
+    return;
+  }
+
+  try {
+    setSending(true);
+    setError("");
+
+    const conversation =
+      currentConversation ||
+      (await getOrCreateConversation(selectedPerson));
+
+    if (!conversation?.id) {
+      throw new Error("Unable to open conversation.");
+    }
+
+    setCurrentConversation(conversation);
+
+    const smartlinkMessage = `Check this special offer 👉 ${SMARTLINK}`;
+
+    const { data: insertedMessage, error: messageError } = await supabase
+      .from("messages")
+      .insert({
+        conversation_id: conversation.id,
+        sender_id: currentUser.id,
+        content: smartlinkMessage,
+        message_type: "text",
+        is_read: false,
+      })
+      .select()
+      .single();
+
+    if (messageError) throw messageError;
+
+    const now = insertedMessage?.created_at || new Date().toISOString();
+
+    await supabase
+      .from("conversations")
+      .update({
+        last_message: smartlinkMessage,
+        last_message_at: now,
+        last_message_sender_id: currentUser.id,
+        updated_at: now,
+      })
+      .eq("id", conversation.id);
+
+    await createMessageNotification(selectedPerson);
+
+    // Optional: also update local messages immediately
+    setMessages((prev) => [
+      ...prev,
+      {
+        ...insertedMessage,
+        _optimistic: false,
+        send_status: "sent",
+      },
+    ]);
+  } catch (err) {
+    console.error("Error sending Smartlink:", err);
+    setError("Unable to send the offer link.");
+  } finally {
+    setSending(false);
+  }
+};
+
+
+
+
   // =====================================================
   // SEND TEXT MESSAGE
   // =====================================================
@@ -3865,18 +3945,33 @@ const mergeServerMessages = (serverMessages) => {
                                NORMAL TEXT MESSAGE
                             -------------------------------- */
 
-                            <div
-                              className={`message-bubble ${
-                                messageContent ===
-                                "❤️"
-                                  ? "love-message"
-                                  : ""
-                              }`}
-                            >
 
-                              {messageContent}
+<div
+  className={`message-bubble ${
+    messageContent === "❤️" ? "love-message" : ""
+  }`}
+>
+  {messageContent.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
+    if (part.match(/^https?:\/\/[^\s]+$/)) {
+      return (
+        <a
+          key={index}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="chat-link"
+          style={{ color: "#a78bfa", textDecoration: "underline" }}
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={index}>{part}</span>;
+  })}
+</div>
 
-                            </div>
+
+
 
                           )}
 
@@ -4073,6 +4168,19 @@ const mergeServerMessages = (serverMessages) => {
     >
       <FiHeart />
     </button>
+
+
+
+<button
+  type="button"
+  className="message-tool-btn"
+  title="Send Offer Link"
+  onClick={handleSendSmartlink}
+  disabled={sending || uploadingImages}
+>
+  🎁
+</button>
+
 
     <div className="message-input-wrapper">
       <input

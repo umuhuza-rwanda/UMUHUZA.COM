@@ -113,20 +113,20 @@
 
 /* LIKES - Light Pink */
 .likes-card {
-  background: linear-gradient(135deg, #f9a8d4, #ec4899);
+  background: linear-gradient(135deg, #110002, #eb0404);
 }
 
 .likes-card .dating-card-icon {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 19, 2, 0.989);
 }
 
 /* INTERESTS - Violet + Green */
 .interests-card {
-  background: linear-gradient(135deg, #7c3aed, #16a34a);
+  background: linear-gradient(135deg, #a302f9, #f002d4);
 }
 
 .interests-card .dating-card-icon {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgb(243, 6, 6);
 }
 
 /* NOTIFICATIONS - Blue */
@@ -135,7 +135,7 @@
 }
 
 .notifications-card .dating-card-icon {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgb(249, 2, 15);
 }
 /* =====================================================
    DATING HEADER - Dark Violet
@@ -222,21 +222,86 @@
 ===================================================== */
 
 .dating-card.matches-card {
-  background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+  background: linear-gradient(135deg, #2ae708, #36ae06) !important;
   color: white !important;
 }
 
 .dating-card.matches-card h3,
 .dating-card.matches-card p {
-  color: white !important;
+  color: rgb(242, 242, 245) !important;
 }
 
 .dating-card.matches-card .dating-card-icon {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgb(252, 8, 8);
   color: white;
 }
 
 .dating-card.matches-card .dating-card-count {
   background: rgba(255, 255, 255, 0.25);
   color: white;
+}
+
+
+/* Special Offer Card - Red, Pink & Green twinkling gradient */
+.offer-card {
+  background: linear-gradient(
+    135deg,
+    #f7027d,   /* red */
+    #ec4899,   /* pink */
+    #f9d905    /* green */
+  ) !important;
+  background-size: 200% 200%;
+  animation: gradientTwinkle 4s ease infinite;
+  box-shadow: 0 8px 25px rgba(23, 1, 1, 0.943);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Twinkling / shifting gradient animation */
+@keyframes gradientTwinkle {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Soft shine overlay */
+.offer-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgb(244, 3, 3) 50%,
+    transparent 70%
+  );
+  animation: shine 3s infinite;
+  pointer-events: none;
+}
+
+@keyframes shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.offer-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(240, 3, 122, 0.5);
+}
+
+.offer-arrow {
+  background: rgba(23, 4, 236, 0.25) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

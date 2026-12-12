@@ -1930,6 +1930,10 @@ const handleLike = async (member) => {
       currentUser.user_metadata?.full_name ||
       "UMUHUZA Member";
 
+
+
+
+
 // ===================== CREATE NOTIFICATION =====================
 
 const { data: notificationData, error: notificationError } =
@@ -2036,45 +2040,65 @@ const handleInterest = async (member) => {
       member.profilePhoto ||
       "";
 
-    // ===================== INSERT INTEREST =====================
-    const { data: interest, error: interestError } = await supabase
-      .from("interests")
-      .insert({
-        senderId: user.id,
-        receiverId: member.id,
-        senderName,
-        receiverName,
-        senderPhoto,
-        receiverPhoto,
-        status: "pending",
-        createdAt: new Date().toISOString(),
-      })
-      .select("*")
-      .single();
-
-    if (interestError) {
-      console.error("Interest insert error:", interestError);
-      setError(interestError.message || "Unable to send interest.");
-      return;
-    }
-
-    // ===================== CREATE NOTIFICATION =====================
 
 
+
+// ===================== INSERT INTEREST =====================
+const { data: interest, error: interestError } = await supabase
+  .from("interests")
+  .insert({
+    senderId: user.id,
+    receiverId: member.id,
+    senderName,
+    receiverName,
+    senderPhoto,
+    receiverPhoto,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  })
+  .select("*")
+  .single();
+
+if (interestError) {
+  console.error("Interest insert error:", interestError);
+  setError(interestError.message || "Unable to send interest.");
+  return;
+}
+
+// ===================== CREATE NOTIFICATION =====================
+const { data: notificationData, error: notificationError } = await supabase
+  .from("notifications")
+  .insert({
+    user_id: member.id,
+    type: "interest",
+    title: "New Interest 💕",
+    message: `${senderName} sent you an interest.`,
+    related_user_id: user.id,
+    is_read: false,
+    created_at: new Date().toISOString(),
+  })
+  .select()
+  .single();
 
 console.log("🔔 INTEREST NOTIFICATION RESULT:", {
   notificationData,
   notificationError,
 });
-    if (notificationError) {
-      console.error("Interest notification error:", notificationError);
-    }
 
-    // ===================== UPDATE UI =====================
-    setInterests((prev) => [...prev, interest]);
-    setInterestedMembers((prev) => [...prev, member.id]);
+if (notificationError) {
+  console.error("Interest notification error:", notificationError);
+}
 
-    console.log("Interest sent successfully to", receiverName);
+// ===================== UPDATE UI =====================
+setInterests((prev) => [...prev, interest]);
+setInterestedMembers((prev) => [...prev, member.id]);
+
+console.log("Interest sent successfully to", receiverName);
+
+
+
+
+
 
   } catch (err) {
     console.error("Send Interest error:", err);
