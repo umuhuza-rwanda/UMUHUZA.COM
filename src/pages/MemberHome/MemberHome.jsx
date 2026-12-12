@@ -2,6 +2,7 @@ import "./MemberHome.css";
 import { useEffect, useMemo, useState, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 
+
 import {
   MenyanibiNativeAd,
   Menyanibi728Ad,
@@ -3198,9 +3199,11 @@ const handleStartChat = (member) => {
 
               {/* Banner after every 6 cards */}
 {/* Native Banner once after the 6th card */}
+{/* Native Banner once after the 6th card */}
+{/* 300x250 Banner after the 6th card */}
 {index + 1 === 6 && (
   <div className="ad-slot-feed">
-    <MenyanibiNativeAd />
+    <AdsterraBanner size="300x250" />
   </div>
 )}
             </Fragment>
