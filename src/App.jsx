@@ -23,6 +23,7 @@ import ChildSafety from "./pages/Legal/ChildSafety";
 import TermsOfService from "./pages/Legal/TermsOfService";
 import Download from "./pages/Download/Download";
 import AdminPhotoCleanup from "./pages/AdminPhotoCleanup";
+import AdsterraSocialBar from "./components/AdsterraSocialBar";
 
 // =========================
 // AUTH PAGES
@@ -610,6 +611,7 @@ function App() {
       <BrowserRouter>
 
       <SessionStartup />
+      <AdsterraSocialBar />
       
       <AndroidBackButtonHandler />
       {/* Floating EARN button - only on Member Home */}
