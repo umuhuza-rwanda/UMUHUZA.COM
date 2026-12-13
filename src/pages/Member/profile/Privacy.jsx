@@ -747,7 +747,7 @@ function Privacy() {
 
             Control who can discover you, interact
             with you, and see information about you
-            on KUNDWA.
+            on UMUHUZA.
 
           </p>
 
@@ -870,7 +870,7 @@ function Privacy() {
 
                 <small>
                   Your profile can be discovered by anyone
-                  using KUNDWA.
+                  using UMUHUZA.
                 </small>
 
               </div>

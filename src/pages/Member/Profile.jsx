@@ -33,6 +33,7 @@ const MAX_PHOTO_SIZE = 4 * 1024 * 1024; // 4 MB
 function Profile() {
   const navigate = useNavigate();
   const { t } = useAppPreferences();
+  
 
   const [currentUser, setCurrentUser] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -43,6 +44,10 @@ function Profile() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const fileInputRef = useRef(null);
+  const [uploadingAdditionalPhoto, setUploadingAdditionalPhoto] = useState(false);
+const [additionalPhotoError, setAdditionalPhotoError] = useState("");
+const additionalPhotoInputRefs = useRef({});
+  
 
   // =====================================================
   // AUTH
@@ -359,6 +364,237 @@ if (file.size > MAX_PHOTO_SIZE) {
     }
   };
 
+
+
+  // =====================================================
+  // ADDITIONAL PROFILE PHOTOS
+  // =====================================================
+
+  const getPhotoArray = (value) => {
+    if (Array.isArray(value)) return value;
+
+    if (typeof value === "string") {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  };
+
+  const getAdditionalPhotos = () => {
+    const urls = getPhotoArray(profile?.profile_photos);
+    const paths = getPhotoArray(profile?.profile_photo_paths);
+
+    return [1, 2, 3].map((index) => ({
+      url: urls[index] || null,
+      path: paths[index] || null,
+    }));
+  };
+
+  const handleAdditionalPhotoUpload = async (event, slotIndex) => {
+    const file = event.target.files?.[0];
+
+    if (!file || !currentUser) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+
+    try {
+      setAdditionalPhotoError("");
+
+      if (!allowedTypes.includes(file.type)) {
+        throw new Error("Only JPG, PNG, and WEBP images are allowed.");
+      }
+
+      if (file.size > MAX_PHOTO_SIZE) {
+        throw new Error("Image must be smaller than 4 MB.");
+      }
+
+      const urls = getPhotoArray(profile?.profile_photos);
+      const paths = getPhotoArray(profile?.profile_photo_paths);
+
+      if (urls.length !== paths.length || urls.length < 1) {
+        throw new Error(
+          "Your existing profile photo records need attention before adding more photos."
+        );
+      }
+
+      if (urls.length >= 4 || paths.length >= 4) {
+        throw new Error("You can add a maximum of 3 additional photos.");
+      }
+
+      // Use the next available gallery position.
+      const index = paths.length;
+
+      if (index < 1 || index > 3) {
+        throw new Error("No additional photo slots are available.");
+      }
+
+      setUploadingAdditionalPhoto(true);
+
+      // 1. Compress image
+      const compressedFile = await compressImage(file, 0.7, 800);
+
+      // 2. Request R2 upload URL
+      const { data, error } = await supabase.functions.invoke(
+        "r2-upload-url",
+        {
+          body: {
+            category: "profile",
+            role: "additional",
+            contentType: "image/jpeg",
+            fileSize: compressedFile.size,
+            index,
+          },
+        }
+      );
+
+      if (error) {
+        throw new Error(`Unable to prepare upload: ${error.message}`);
+      }
+
+      if (!data?.success || !data?.uploadUrl || !data?.objectKey) {
+        throw new Error("Invalid Cloudflare upload response.");
+      }
+
+      // 3. Upload directly to R2
+      const uploadResponse = await fetch(data.uploadUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "image/jpeg",
+        },
+        body: compressedFile,
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error(`Cloudflare upload failed (${uploadResponse.status}).`);
+      }
+
+      // 4. Generate public URL
+      const encodedKey = data.objectKey
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+
+      const publicUrl = `https://media.umuhuza.online/${encodedKey}`;
+
+      // 5. Update profile database
+      const updatedUrls = [...urls, publicUrl];
+      const updatedPaths = [...paths, data.objectKey];
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({
+          profile_photos: updatedUrls,
+          profile_photo_paths: updatedPaths,
+          profile_photo_count: updatedPaths.length,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", currentUser.id);
+
+      if (updateError) throw updateError;
+
+      // 6. Update UI
+      setProfile((prev) => ({
+        ...prev,
+        profile_photos: updatedUrls,
+        profile_photo_paths: updatedPaths,
+        profile_photo_count: updatedPaths.length,
+      }));
+
+    } catch (err) {
+      console.error("Additional photo upload error:", err);
+      setAdditionalPhotoError(err.message || "Unable to add photo.");
+    } finally {
+      setUploadingAdditionalPhoto(false);
+      event.target.value = "";
+    }
+  };
+
+  // =====================================================
+  // DELETE ADDITIONAL PHOTO
+  // =====================================================
+
+  const handleDeleteAdditionalPhoto = async (photoIndex) => {
+    if (!currentUser) return;
+
+    const urls = getPhotoArray(profile?.profile_photos);
+    const paths = getPhotoArray(profile?.profile_photo_paths);
+
+    const objectKey = paths[photoIndex];
+
+    if (photoIndex <= 0 || !objectKey || !urls[photoIndex]) {
+      setAdditionalPhotoError("Unable to identify this additional photo.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this additional photo?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setUploadingAdditionalPhoto(true);
+      setAdditionalPhotoError("");
+
+      // The Edge Function verifies ownership,
+      // updates the database and deletes the R2 object.
+      const { data, error } = await supabase.functions.invoke(
+        "r2-delete",
+        {
+          body: {
+            objectKey,
+          },
+        }
+      );
+
+      if (error) {
+        throw new Error(`Unable to delete photo: ${error.message}`);
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || "Photo deletion failed.");
+      }
+
+      const updatedUrls = urls.filter(
+        (_url, index) => index !== photoIndex
+      );
+
+      const updatedPaths = paths.filter(
+        (_path, index) => index !== photoIndex
+      );
+
+      setProfile((prev) => ({
+        ...prev,
+        profile_photos: updatedUrls,
+        profile_photo_paths: updatedPaths,
+        profile_photo_count: updatedPaths.length,
+      }));
+
+      if (data.cleanupPending) {
+        setAdditionalPhotoError(
+          "Photo removed from your profile, but R2 cleanup needs attention."
+        );
+      }
+
+    } catch (err) {
+      console.error("Additional photo deletion error:", err);
+      setAdditionalPhotoError(err.message || "Unable to delete photo.");
+    } finally {
+      setUploadingAdditionalPhoto(false);
+    }
+  };
+
+
   // =====================================================
   // PROFILE COMPLETION
   // =====================================================
@@ -563,6 +799,165 @@ if (file.size > MAX_PHOTO_SIZE) {
 </div>
 
           {photoError && <div className="profile-photo-error">{photoError}</div>}
+
+
+          {/* ADDITIONAL PROFILE PHOTOS */}
+          <div
+            className="additional-profile-photos"
+            style={{
+              marginTop: 24,
+              width: "100%",
+              maxWidth: 520,
+            }}
+          >
+            <h3 style={{ marginBottom: 6 }}>
+              Additional Photos
+            </h3>
+
+            <p style={{ color: "#777", fontSize: 13, marginBottom: 16 }}>
+              Add up to 3 more photos to your profile.
+            </p>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: 12,
+              }}
+            >
+              {getAdditionalPhotos().map((photo, slot) => {
+                const photoIndex = slot + 1;
+
+                return (
+                  <div
+                    key={photoIndex}
+                    style={{
+                      minWidth: 0,
+                      padding: 8,
+                      border: "1px solid #e5e7eb",
+                      borderRadius: 12,
+                      background: "#fafafa",
+                      textAlign: "center",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: "100%",
+                        aspectRatio: "1 / 1",
+                        borderRadius: 9,
+                        overflow: "hidden",
+                        background: "#eee",
+                        marginBottom: 9,
+                      }}
+                    >
+                      {photo.url ? (
+                        <img
+                          src={photo.url}
+                          alt={`Additional profile ${photoIndex}`}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            height: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: "#999",
+                            fontSize: 25,
+                          }}
+                        >
+                          <FiCamera />
+                        </div>
+                      )}
+                    </div>
+
+                    {photo.url ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                        <button
+                          type="button"
+                          className="profile-upload-btn profile-view-photo-btn"
+                          style={{ fontSize: 12, padding: "7px 3px" }}
+                          onClick={() =>
+                            window.open(
+                              photo.url,
+                              "_blank",
+                              "noopener,noreferrer"
+                            )
+                          }
+                          disabled={uploadingAdditionalPhoto}
+                        >
+                          <FiEye /> View
+                        </button>
+
+                        <button
+                          type="button"
+                          className="profile-upload-btn profile-delete-photo-btn"
+                          style={{ fontSize: 12, padding: "7px 3px" }}
+                          onClick={() =>
+                            handleDeleteAdditionalPhoto(photoIndex)
+                          }
+                          disabled={uploadingAdditionalPhoto}
+                        >
+                          <FiTrash2 /> Delete
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="profile-upload-btn profile-change-photo-btn"
+                        style={{
+                          fontSize: 12,
+                          padding: "7px 3px",
+                          width: "100%",
+                        }}
+                        onClick={() =>
+                          additionalPhotoInputRefs.current[photoIndex]?.click()
+                        }
+                        disabled={
+                          uploadingAdditionalPhoto ||
+                          getPhotoArray(profile?.profile_photo_paths).length !== photoIndex
+                        }
+                      >
+                        <FiUpload />
+                        Add Photo
+                      </button>
+                    )}
+
+                    <input
+                      ref={(element) => {
+                        additionalPhotoInputRefs.current[photoIndex] = element;
+                      }}
+                      type="file"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      style={{ display: "none" }}
+                      onChange={(event) =>
+                        handleAdditionalPhotoUpload(event, photoIndex)
+                      }
+                      disabled={uploadingAdditionalPhoto}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            {uploadingAdditionalPhoto && (
+              <p style={{ color: "#777", fontSize: 13, marginTop: 10 }}>
+                Processing photo...
+              </p>
+            )}
+
+            {additionalPhotoError && (
+              <div className="profile-photo-error" style={{ marginTop: 10 }}>
+                {additionalPhotoError}
+              </div>
+            )}
+          </div>
+
 
           {/* INFO */}
           <div className="profile-hero-info">

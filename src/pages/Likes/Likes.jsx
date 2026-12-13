@@ -8,10 +8,10 @@ import umurangaLogo from "../../assets/umuranga.logo/UMURANGA.COM.png";
 import "./Likes.css";
 
 const MATCH_SUGGESTIONS = [
-  "Hi ðŸ‘‹",
+  "amakuru yawe nagukunze",
   "Hey, nice to match with you",
   "How are you today?",
-  "Can we meet?",
+  "twahura?",
 ];
 
 
@@ -281,7 +281,7 @@ useEffect(() => {
           <p className="likes-message error">{error}</p>
         ) : currentList.length === 0 ? (
           <div className="likes-empty">
-            <div className="likes-empty-icon">â™¡</div>
+            <div className="likes-empty-icon"></div>
             <h3>
               {activeSection === "likedByMe"
                 ? "No likes yet"
@@ -349,7 +349,7 @@ View Profile
   {activeSection === "likedMe" && (
     matchedIds.includes(member.id) ? (
       <button type="button" className="matched-btn" disabled>
-        ðŸ’• Matched
+        Matched
       </button>
     ) : (
       <button
@@ -379,7 +379,7 @@ View Profile
         className="match-popup-close"
         onClick={() => setShowMatchPopup(false)}
       >
-        âœ•
+        🎉
       </button>
 
       <h1 className="match-popup-title">It's a</h1>

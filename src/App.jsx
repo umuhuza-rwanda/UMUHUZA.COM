@@ -158,13 +158,13 @@ function SessionStartup() {
 
       if (session?.user) {
         console.log(
-          "ðŸ‘¤ UMUHUZA saved user:",
+          "UMUHUZA saved user:",
           session.user.id
         );
 
         if (location.pathname === "/") {
           console.log(
-            "ðŸ  â†’ ðŸ‘¤ Existing session detected."
+            "Existing session detected."
           );
 
           console.log(
@@ -532,7 +532,7 @@ function AndroidNotificationPermission() {
 
         if (user) {
           console.log(
-            "ðŸ‘¤ UMUHUZA: Logged-in user ready for push notifications:",
+            "UMUHUZA: Logged-in user ready for push notifications:",
             user.id
           );
         }

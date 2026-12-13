@@ -297,7 +297,7 @@ function PersonalInformation() {
 
         if (!data) {
           setError(
-            "We couldn't find your KUNDWA profile."
+            "We couldn't find your umuhuza profile."
           );
 
           setLoading(false);
@@ -661,7 +661,7 @@ function PersonalInformation() {
 
     if (calculatedAge < 18) {
       setError(
-        "You must be at least 18 years old to use KUNDWA."
+        "You must be at least 18 years old to use UMUHUZA."
       );
 
       return;
@@ -817,7 +817,7 @@ function PersonalInformation() {
           </button>
 
           <div className="personal-logo">
-            ❤️ KUNDWA
+            ❤️ UMUHUZA
           </div>
 
         </header>
@@ -880,7 +880,7 @@ function PersonalInformation() {
           </button>
 
           <div className="personal-logo">
-            ❤️ KUNDWA
+            ❤️ umuhuza
           </div>
 
         </header>
@@ -899,7 +899,7 @@ function PersonalInformation() {
 
             <p>
               We're securely retrieving your
-              KUNDWA profile.
+              UMUHUZA profile.
             </p>
 
             <div className="personal-spinner"></div>
@@ -939,7 +939,7 @@ function PersonalInformation() {
         </button>
 
         <div className="personal-logo">
-          ❤️ KUNDWA
+          ❤️ <umuhuza className="online">umuhuza.online</umuhuza>
         </div>
 
         <div className="personal-header-title">
@@ -978,7 +978,7 @@ function PersonalInformation() {
 
             <p>
               Keep your basic information accurate
-              and up to date on KUNDWA.
+              and up to date on UMUHUZA.
             </p>
 
           </div>
@@ -1089,7 +1089,7 @@ function PersonalInformation() {
 
             <small>
               This is the name displayed on your
-              KUNDWA profile.
+              UMUHUZA profile.
             </small>
 
           </div>
@@ -1124,7 +1124,8 @@ function PersonalInformation() {
 
             <small>
               Your email is connected to your
-              KUNDWA account and cannot be edited here.
+              UMUHUZA
+               account and cannot be edited here.
             </small>
 
           </div>
@@ -1502,7 +1503,7 @@ function PersonalInformation() {
 
             <p>
               Your personal information is stored
-              securely in your KUNDWA account.
+              securely in your umuhuza account.
               Only information intended for your
               profile is shown to other members.
             </p>

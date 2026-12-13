@@ -2986,18 +2986,16 @@ const handleStartChat = (member) => {
 
 
 {/* TOP ADS */}
+{/* TOP ADS */}
 <div className="ad-slot-top">
-  {/* Mobile */}
   <div className="ad-only-mobile">
-    <AdsterraBanner size="320x50" />
+    <AdsterraBanner size="468x60" lazy={false} />
   </div>
 
-  {/* Desktop */}
   <div className="ad-only-desktop">
     <Menyanibi728Ad />
   </div>
 </div>
-
 
   {/* =================================================
       MEMBER CARDS
@@ -3198,8 +3196,7 @@ const handleStartChat = (member) => {
               </div>
 
               {/* Banner after every 6 cards */}
-{/* Native Banner once after the 6th card */}
-{/* Native Banner once after the 6th card */}
+
 {/* 300x250 Banner after the 6th card */}
 {index + 1 === 6 && (
   <div className="ad-slot-feed">
