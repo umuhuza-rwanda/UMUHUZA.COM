@@ -276,7 +276,7 @@ function Home() {
 
   <MemberCard
     image={dianeImage}
-    name="Valence"
+    name="INGABIRE Liliane"
     age={26}
     city="Musanze"
     country="Rwanda"

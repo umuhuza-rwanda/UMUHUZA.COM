@@ -78,7 +78,7 @@ return (
         <div className="about-hero-content">
 
           <span className="about-eyebrow">
-            ❤️ ABOUT UMUHUZA.COM
+            ❤️ ABOUT UMUHUZA
           </span>
 
           <h1>
@@ -89,7 +89,7 @@ return (
           </h1>
 
           <p>
-            UMUHUZA.COM is a community created to help
+            UMUHUZA is a community created to help
             people discover genuine relationships, friendship,
             companionship and meaningful love.
           </p>
@@ -139,7 +139,7 @@ return (
             </span>
 
             <h2>
-              Why UMUHUZA.COM Exists
+              Why UMUHUZA.ONLINE Exists
             </h2>
 
           </div>
@@ -158,7 +158,7 @@ return (
               </h3>
 
               <p>
-                UMUHUZA.COM was created from a simple
+                UMUHUZA was created from a simple
                 idea: people should have a trusted place
                 where they can meet others who are looking
                 for genuine and meaningful relationships.

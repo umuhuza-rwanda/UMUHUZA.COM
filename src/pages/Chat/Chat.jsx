@@ -3348,7 +3348,7 @@ const mergeServerMessages = (serverMessages) => {
 
               <img
                 src={umurangaLogo}
-                alt="UMUHUZA.COM"
+                alt="UMUHUZA.ONLINE"
               />
 
             </div>

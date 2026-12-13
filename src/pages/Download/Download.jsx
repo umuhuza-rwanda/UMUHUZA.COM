@@ -15,7 +15,7 @@ return ( <main className="download-page">
 />
    <div className="download-glow download-glow-one" aria-hidden="true" /> <div className="download-glow download-glow-two" aria-hidden="true" />
 
-```
+
   <section className="download-card">
     <div className="download-brand">
       <div className="download-icon" aria-label="UMUHUZA heart logo">

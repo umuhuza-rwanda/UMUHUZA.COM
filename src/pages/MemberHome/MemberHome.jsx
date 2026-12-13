@@ -2883,7 +2883,7 @@ const handleStartChat = (member) => {
 <section className="member-welcome">
   <div>
     <span className="welcome-label">
-      {"\u2764\uFE0F"} {t("home.welcome") || "WELCOME TO UMUHUZA"}
+      {"\MURAKAZA NEZA //"} {t("home.welcome") || "WELCOME TO UMUHUZA"}
     </span>
 
     <h1>
@@ -3270,7 +3270,7 @@ const handleStartChat = (member) => {
       <div className="community-options">
         {/* WhatsApp Group */}
         <a
-          href="https://chat.whatsapp.com/IAOf4F19GvS9eNhFLByjcz"
+          href="https://chat.whatsapp.com/C3ROYojL9TvDP7C4OtIkcx?s=cl&p=a&iam=2"
           target="_blank"
           rel="noopener noreferrer"
           className="community-btn whatsapp-group"

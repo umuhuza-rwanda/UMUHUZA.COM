@@ -32,7 +32,7 @@ function Footer() {
 
           <div className="footer-logo">
             <FiHeart />
-            <span>UMUHUZA.COM</span>
+            <span>UMUHUZA.ONLINE</span>
           </div>
 
           <p>
@@ -123,14 +123,14 @@ function Footer() {
           <div className="footer-contact">
             <FiMail />
             <span>
-              umuhuza.support.com
+              supportumuhuza@gmail.com
             </span>
           </div>
 
           <div className="footer-contact">
             <FiPhone />
             <span>
-              +250 733777744
+              +250 733777743
             </span>
           </div>
 
@@ -164,7 +164,7 @@ function Footer() {
 
       </div>
 
-```
+
   {/* =========================
       APP DOWNLOAD
   ========================= */}
@@ -205,7 +205,7 @@ function Footer() {
     </div>
 
   </div>
-```
+
 
 
 
@@ -216,7 +216,7 @@ function Footer() {
       <div className="footer-bottom">
 
         <p>
-          © 2026 UMUHUZA.COM All rights reserved.
+          © 2026 UMUHUZA.ONLINE All rights reserved.
         </p>
 
         <div>

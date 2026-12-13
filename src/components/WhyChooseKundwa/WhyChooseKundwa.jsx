@@ -32,7 +32,7 @@ function WhyChooseKundwa() {
     {
       icon: <FaHeart />,
       title: "Built for Serious Connections",
-      text: "UMUHUZA.COM is designed for genuine relationships, friendship and marriage."
+      text: "UMUHUZA.ONLINE is designed for genuine relationships, friendship and marriage."
     }
 
   ];
