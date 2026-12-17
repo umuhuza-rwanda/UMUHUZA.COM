@@ -597,6 +597,19 @@ function FloatingInviteButtonWrapper() {
 
   return <FloatingInviteButton />;
 }
+
+
+
+function SocialBarWrapper() {
+  const location = useLocation();
+
+  // Hide Social Bar only on Member Home
+  if (location.pathname === "/member-home") {
+    return null;
+  }
+
+  return <AdsterraSocialBar />;
+}
 // ======================================================
 // APP
 // ======================================================
@@ -610,8 +623,8 @@ function App() {
 
       <BrowserRouter>
 
-      <SessionStartup />
-      <AdsterraSocialBar />
+<SessionStartup />
+<SocialBarWrapper />
       
       <AndroidBackButtonHandler />
       {/* Floating EARN button - only on Member Home */}
