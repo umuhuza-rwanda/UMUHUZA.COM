@@ -1,60 +1,69 @@
+
 /* =========================================
-   UMUHUZA INSTALL APP PROMPT
+   UMUHUZA FLOATING INSTALL APP PROMPT
    ========================================= */
 
 .umuhuza-install-banner {
   position: fixed;
-  top: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: min(680px, calc(100% - 24px));
+
+  width: min(560px, calc(100% - 24px));
   z-index: 99999;
 
-  background: linear-gradient(
-    135deg,
-    #4b176e 0%,
-    #7b2cbf 45%,
-    #d62f69 100%
-  );
+  background:
+    radial-gradient(
+      circle at 5% 0%,
+      rgba(255, 255, 255, 0.18),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      #4b176e 0%,
+      #7b2cbf 48%,
+      #d62f69 100%
+    );
 
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+
+  /* Attractive curved shape */
+  border-radius: 28px 28px 22px 22px;
 
   box-shadow:
-    0 18px 45px rgba(55, 15, 75, 0.28),
-    0 6px 18px rgba(0, 0, 0, 0.12);
+    0 12px 35px rgba(35, 8, 55, 0.32),
+    0 4px 12px rgba(0, 0, 0, 0.16);
 
   color: #ffffff;
 
-  animation: umuhuzaInstallSlideDown 0.45s ease-out;
+  animation: umuhuzaInstallSlideUp 0.45s ease-out;
 }
 
 .umuhuza-install-content {
   display: flex;
   align-items: center;
-  gap: 13px;
-
-  padding: 13px 15px;
+  gap: 11px;
+  padding: 11px 13px;
 }
 
 .umuhuza-install-icon {
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border-radius: 14px;
+  border-radius: 15px;
 
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.17);
+  border: 1px solid rgba(255, 255, 255, 0.23);
 
-  font-size: 25px;
+  font-size: 22px;
 
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    inset 0 1px 2px rgba(255, 255, 255, 0.18);
 }
 
 .umuhuza-install-text {
@@ -67,15 +76,15 @@
 }
 
 .umuhuza-install-text strong {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.2;
 }
 
 .umuhuza-install-text span {
-  font-size: 12px;
-  line-height: 1.35;
-  opacity: 0.88;
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.9;
 }
 
 .umuhuza-install-button {
@@ -84,53 +93,47 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
 
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 37px;
+  padding: 0 13px;
 
   border: 0;
-  border-radius: 12px;
+  border-radius: 20px;
 
   background: #ffffff;
   color: #6d1f8f;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
 
   cursor: pointer;
 
-  box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 
   transition:
     transform 0.2s ease,
-    box-shadow 0.2s ease,
     background 0.2s ease;
 }
 
 .umuhuza-install-button:hover {
-  transform: translateY(-1px);
-
-  background: #fff4fb;
-
-  box-shadow:
-    0 7px 18px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+  background: #fff2fa;
 }
 
 .umuhuza-install-button:active {
-  transform: translateY(0);
+  transform: scale(0.97);
 }
 
 .umuhuza-install-button svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
 }
 
 .umuhuza-install-close {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
 
   display: flex;
   align-items: center;
@@ -139,7 +142,7 @@
   border: 0;
   border-radius: 50%;
 
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.17);
   color: #ffffff;
 
   cursor: pointer;
@@ -150,24 +153,23 @@
 }
 
 .umuhuza-install-close:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.28);
   transform: rotate(90deg);
 }
 
 .umuhuza-install-close svg {
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
 }
-
 
 /* =========================================
    ANIMATION
    ========================================= */
 
-@keyframes umuhuzaInstallSlideDown {
+@keyframes umuhuzaInstallSlideUp {
   from {
     opacity: 0;
-    transform: translate(-50%, -25px);
+    transform: translate(-50%, 25px);
   }
 
   to {
@@ -176,58 +178,65 @@
   }
 }
 
-
 /* =========================================
    MOBILE
    ========================================= */
 
 @media (max-width: 600px) {
   .umuhuza-install-banner {
-    top: 10px;
-    width: calc(100% - 16px);
-    border-radius: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    border-radius: 24px 24px 19px 19px;
   }
 
   .umuhuza-install-content {
-    gap: 10px;
-    padding: 11px;
+    gap: 8px;
+    padding: 10px;
   }
 
   .umuhuza-install-icon {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
     border-radius: 12px;
-    font-size: 21px;
+    font-size: 19px;
   }
 
   .umuhuza-install-text strong {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .umuhuza-install-text span {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   .umuhuza-install-button {
-    min-height: 36px;
-    padding: 0 11px;
-    font-size: 11px;
+    min-height: 34px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 10px;
   }
 
   .umuhuza-install-button svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
 
   .umuhuza-install-close {
-    width: 29px;
-    height: 29px;
-    flex-basis: 29px;
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
   }
 
   .umuhuza-install-close svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .umuhuza-install-banner {
+    animation: none;
   }
 }
