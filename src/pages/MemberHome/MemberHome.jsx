@@ -1,5 +1,5 @@
 import "./MemberHome.css";
-import { useEffect, useMemo, useState, Fragment } from "react";
+import { useEffect, useMemo, useState, useRef, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 
 
@@ -170,6 +170,7 @@ function MemberHome() {
 
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+  
 
 
   const [currentUserProfile, setCurrentUserProfile] =
@@ -360,6 +361,22 @@ useEffect(() => {
     supabase.removeChannel(channel);
   };
 }, [currentUser?.id]);
+
+
+
+const [isDesktop, setIsDesktop] = useState(
+  () => window.matchMedia("(min-width: 768px)").matches
+);
+
+useEffect(() => {
+  const media = window.matchMedia("(min-width: 768px)");
+
+  const updateDevice = () => setIsDesktop(media.matches);
+
+  media.addEventListener("change", updateDevice);
+
+  return () => media.removeEventListener("change", updateDevice);
+}, []);
 
   // =====================================================
   // NOTIFICATIONS
@@ -1255,6 +1272,8 @@ const goCardNext = (memberId, total) => {
   // =====================================================
   // HELPERS
   // =====================================================
+
+
 
   const normalize = (
     value
@@ -2987,14 +3006,13 @@ const handleStartChat = (member) => {
 
 {/* TOP ADS */}
 {/* TOP ADS */}
-<div className="ad-slot-top">
-  <div className="ad-only-mobile">
-    <AdsterraBanner size="468x60" lazy={false} />
-  </div>
-
-  <div className="ad-only-desktop">
+{/* TOP ADS */}
+<div className="menyanibi-top-ad">
+  {isDesktop ? (
     <Menyanibi728Ad />
-  </div>
+  ) : (
+    <AdsterraBanner size="320x50" lazy={false} />
+  )}
 </div>
 
   {/* =================================================
@@ -3013,6 +3031,9 @@ const handleStartChat = (member) => {
   ) : (
     <>
       <div className="member-discovery-grid">
+
+
+
         {currentMembers.map((member, index) => {
           const name =
             member.full_name ||
@@ -3198,9 +3219,10 @@ const handleStartChat = (member) => {
               {/* Banner after every 6 cards */}
 
 {/* 300x250 Banner after the 6th card */}
+{/* Native Ad after the 6th member card */}
 {index + 1 === 6 && (
   <div className="ad-slot-feed">
-    <AdsterraBanner size="300x250" />
+    <MenyanibiNativeAd />
   </div>
 )}
             </Fragment>
@@ -3212,9 +3234,13 @@ const handleStartChat = (member) => {
 
 
 
+
 {/* ===================== PAGINATION ===================== */}
 {true && (
   <div className="pagination-controls">
+
+
+
     <button
       className="pagination-btn"
       onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
@@ -3227,15 +3253,15 @@ const handleStartChat = (member) => {
       Page {currentPage} of {totalPages}
     </span>
 
-    <button
-      className="pagination-btn"
-      onClick={() =>
-        setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-      }
-      disabled={currentPage === totalPages}
-    >
-      Next ⏭️
-    </button>
+<button
+  className="pagination-btn"
+  onClick={() =>
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+  }
+  disabled={currentPage === totalPages}
+>
+  Next ⏭️
+</button>
   </div>
 )}
   </>

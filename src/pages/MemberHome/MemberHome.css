@@ -9504,3 +9504,18 @@ header.member-navbar {
   max-width: 100%;
   overflow: hidden;
 }
+
+
+/* Keep Adsterra banners inside the available screen width */
+.adsterra-wrap {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.adsterra-wrap iframe {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  border: 0 !important;
+}
